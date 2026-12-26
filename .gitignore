@@ -1,0 +1,28 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Archives & Logs
+*.zip
+*.tar.gz
+*.log
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+
+# Vercel & Node (if added later)
+.vercel/
+node_modules/
+dist/
+build/
+
+# Temp files
+tmp/
+temp/
