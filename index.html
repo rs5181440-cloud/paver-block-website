@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0D10" />
+  <title>Abhi Tile and Blocks — Designer Paver Blocks (₹25 – ₹30 / pc)</title>
+  <meta name="description" content="Abhi Tile and Blocks (Village Pipra, PIN 813201, Bihar): Designer interlocking paver blocks — Simple ₹25/pc se Designer ₹30/pc tak. WhatsApp: 9204621153." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Abhi Tile and Blocks — Designer Paver Blocks (₹25 – ₹30 / pc)" />
+  <meta property="og:description" content="Muddy lane to designer driveway — Village Pipra, PIN 813201, Bihar. Instant paver cost calculator, live area visualizer & fast dispatch. WhatsApp: 9204621153." />
+  <meta property="og:image" content="assets/images/hero-after-paved.jpg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/lib/leaflet.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="motion.css?v=4" />
+</head>
+<body>
+  <!-- Subtle Matte Architectural Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Glow Hairline -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ambient Top Orange Horizon Aura -->
+  <div class="ambient-orange-aura" aria-hidden="true"></div>
+  <!-- Top Floating Navigation -->
+  <header class="site-nav" id="siteNav">
+    <a href="#top" class="brand" aria-label="Abhi Tile and Blocks Home">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 2L32 10V26L18 34L4 26V10L18 2Z" stroke="#ECEAE4" stroke-width="2" fill="#13151A"/>
+        <path d="M18 6L28 11.77L18 17.54L8 11.77L18 6Z" fill="#D9683A"/>
+        <path d="M8 13.5L17 18.7V29L8 23.8V13.5Z" fill="#5A5F6B"/>
+        <path d="M28 13.5L19 18.7V29L28 23.8V13.5Z" fill="#ECEAE4" fill-opacity="0.88"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">ABHI TILE &amp; BLOCKS</span>
+        <span class="brand-sub" data-en="Paver Block Studio" data-hi="पेवर ब्लॉक स्टूडियो">Paver Block Studio</span>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#transform" data-en="Transform" data-hi="बदलाव">Transform</a>
+      <a href="#studio3d" data-en="3D Studio" data-hi="3D स्टूडियो">3D Studio</a>
+      <a href="#shapes" data-en="Shapes" data-hi="शेप">Shapes</a>
+      <a href="#looks" data-en="Laid Looks" data-hi="डिज़ाइन लुक">Laid Looks</a>
+      <a href="#calculator" data-en="Calculator" data-hi="कैलकुलेटर">Calculator</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" type="button" title="Switch language">
+        <span class="lang-pill active" data-lang="en">Hinglish</span>
+        <span class="lang-pill" data-lang="hi">हिंदी</span>
+      </button>
+      <button class="glass-btn nav-track-btn" data-open-track type="button">
+        <span class="live-dot-sm"></span>
+        <span data-en="Track" data-hi="ट्रैक">Track</span>
+      </button>
+      <button class="glass-btn nav-auth-btn" id="authNavBtn" type="button">
+        <span class="nav-auth-lbl" data-en="Sign In" data-hi="लॉगिन">Sign In</span>
+      </button>
+      <button class="glow-cta nav-deliver-btn" data-open-deliver type="button">
+        <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Deliver Now</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#transform" data-en="Transformation" data-hi="बदलाव देखें">Transformation</a>
+    <a href="#studio3d" data-en="3D Studio" data-hi="3D स्टूडियो">3D Studio</a>
+    <a href="#shapes" data-en="Paver Shapes" data-hi="पेवर शेप्स">Paver Shapes</a>
+    <a href="#explorer" data-en="Site Explorer" data-hi="साइट एक्सप्लोरर">Site Explorer</a>
+    <a href="#looks" data-en="Laid Designs" data-hi="बिछाने के बाद लुक">Laid Designs</a>
+    <a href="#pricing" data-en="Rates (₹25 – ₹30)" data-hi="रेट (₹25 – ₹30)">Rates (₹25 – ₹30)</a>
+    <a href="#location" data-en="Plant Location (813201)" data-hi="प्लांट का पता (813201)">Plant Location (813201)</a>
+    <a href="#calculator" data-en="Cost Calculator" data-hi="खर्च कैलकुलेटर">Cost Calculator</a>
+    <button type="button" class="glass-btn full" id="mobileLangToggle">Switch Language: Hinglish / हिंदी</button>
+    <button type="button" class="glow-cta full" data-open-deliver>
+      <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Deliver Now</span>
+    </button>
+    <button type="button" class="glass-btn full" data-open-track>
+      <span class="live-dot-sm"></span>
+      <span>Live Track Order</span>
+    </button>
+    <a class="btn-pill btn-pill-wa full" href="https://wa.me/919204621153?text=Namaste%20Abhi%20Tile%20and%20Blocks%2C%20mujhe%20paver%20block%20order%20karna%20hai." target="_blank" rel="noopener">
+      <span class="wa-dot"></span> WhatsApp · 9204621153
+    </a>
+  </div>
+
+  <main id="top">
+    <!-- SECTION 1: HERO + FULL-BLEED BEFORE/AFTER TRANSFORMATION -->
+    <section class="hero-transform" id="transform">
+      <div class="hero-bg-word" aria-hidden="true">TRANSFORM</div>
+
+      <div class="hero-top-hud">
+        <div class="hud-chip">
+          <span class="pulse-dot"></span>
+          <span data-en="Kichad Waali Gali → Designer Paver Road" data-hi="कीचड़ वाली गली → डिज़ाइनर पेवर रोड">Kichad Waali Gali → Designer Paver Road</span>
+        </div>
+        <div class="hud-chip urgency-chip" id="dispatchUrgencyChip">
+          <span class="live-dot-sm"></span>
+          <span id="dispatchUrgencyText">Same-day dispatch closes in <strong id="dispatchTimer">--:--:--</strong></span>
+        </div>
+        <div class="hud-chip hud-chip-muted">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span data-en="Village Pipra · PIN 813201 · Bihar" data-hi="गाँव पिपरा · पिन 813201 · बिहार">Village Pipra · PIN 813201 · Bihar</span>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compareStage" aria-label="Before and after paver block street transformation slider">
+        <!-- AFTER (Base Full Image) -->
+        <img src="assets/images/hero-after-paved.jpg" alt="Renovated Indian lane paved with designer terracotta, sand, and charcoal interlocking paver blocks" class="compare-img compare-after" draggable="false" />
+        <div class="compare-label compare-label-after">
+          <span class="label-dot after-dot"></span>
+          <span data-en="AFTER · ABHI PAVER BLOCKS" data-hi="बाद में · अभि पेवर ब्लॉक्स">AFTER · ABHI PAVER BLOCKS</span>
+        </div>
+
+        <!-- BEFORE (Clipped Overlay) -->
+        <div class="compare-before-wrap" id="compareBeforeWrap">
+          <img src="assets/images/hero-before-mud.jpg" alt="Muddy broken unpaved Indian lane before installing paver blocks" class="compare-img compare-before" draggable="false" />
+          <div class="compare-label compare-label-before">
+            <span class="label-dot before-dot"></span>
+            <span data-en="BEFORE · KICHAD WAALI GALI" data-hi="पहले · कीचड़ वाली गली">BEFORE · KICHAD WAALI GALI</span>
+          </div>
+        </div>
+
+        <!-- Draggable + Auto-Sweep Laser Divider Handle -->
+        <div class="compare-divider" id="compareDivider" role="slider" aria-label="Before and after comparison handle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+          <div class="sweep-glow" aria-hidden="true"></div>
+          <div class="compare-line"></div>
+          <div class="compare-handle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 3 12 9 6"></polyline>
+              <polyline points="15 6 21 12 15 18"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Subtle Particle Sparkles along Automatic Sweep -->
+        <canvas id="sweepSparks" class="sweep-sparks" aria-hidden="true"></canvas>
+
+        <!-- Auto Transformation Progress Bar -->
+        <div class="auto-progress-track" aria-hidden="true">
+          <div class="auto-progress-fill" id="autoProgressFill"></div>
+        </div>
+
+        <!-- Subtle Gradient Floor for Readable HUD -->
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <!-- Floating Bottom Copy + Controls (V1 / V3 minimalist HUD spirit) -->
+        <div class="hero-bottom-hud">
+          <div class="hero-copy">
+            <p class="hero-eyebrow" data-en="ABHI TILE AND BLOCKS · PAVER SPECIALISTS" data-hi="अभि टाइल एंड ब्लॉक्स · पेवर स्पेशलिस्ट">ABHI TILE AND BLOCKS · PAVER SPECIALISTS</p>
+            <h1 class="hero-title" data-en="<span class='ln'><span class='ln-i'>KICHAD SE</span></span><span class='ln'><span class='ln-i'>CLASS TAK.</span></span>" data-hi="<span class='ln'><span class='ln-i'>कीचड़ से</span></span><span class='ln'><span class='ln-i'>क्लास तक.</span></span>"><span class='ln'><span class='ln-i'>KICHAD SE</span></span><span class='ln'><span class='ln-i'>CLASS TAK.</span></span></h1>
+            <p class="hero-desc" data-en="Simple interlocking blocks <strong>₹25/pc</strong> se shuru, designer patterns <strong>₹30/pc</strong> tak. Gali, driveway, parking aur ghar ke aangan ka poora makeover." data-hi="सिंपल इंटरलॉकिंग ब्लॉक <strong>₹25/पीस</strong> से शुरू, डिज़ाइनर पैटर्न <strong>₹30/पीस</strong> तक। गली, ड्राइववे, पार्किंग और घर के आंगन का पूरा मेकओवर।">Simple interlocking blocks <strong>₹25/pc</strong> se shuru, designer patterns <strong>₹30/pc</strong> tak. Gali, driveway, parking aur ghar ke aangan ka poora makeover.</p>
+          </div>
+
+          <div class="hero-controls">
+            <div class="snap-pills" role="group" aria-label="Quick transformation presets">
+              <button type="button" class="snap-btn auto-play-btn active" id="autoPlayToggle" title="Toggle automatic transformation">
+                <span class="auto-dot"></span>
+                <span id="autoPlayLabel">Auto On</span>
+              </button>
+              <button type="button" class="snap-btn" data-snap="92" data-en="Before" data-hi="पहले">Before</button>
+              <button type="button" class="snap-btn" data-snap="50">50 / 50</button>
+              <button type="button" class="snap-btn" data-snap="6" data-en="After" data-hi="बाद में">After</button>
+            </div>
+            <div class="hero-cta-row">
+              <button type="button" class="glow-cta" data-open-deliver>
+                <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Deliver Now</span>
+              </button>
+              <button type="button" class="glass-btn" data-open-track>
+                <span class="live-dot-sm"></span>
+                <span data-en="Live Track Demo" data-hi="लाइव ट्रैक देखें">Live Track Demo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Stats Strip -->
+      <div class="hero-meta-strip">
+        <div class="meta-item">
+          <span class="meta-val">₹25</span>
+          <span class="meta-lbl" data-en="Simple / piece" data-hi="सिंपल / पीस">Simple / piece</span>
+        </div>
+        <div class="meta-sep"></div>
+        <div class="meta-item">
+          <span class="meta-val">₹28–30</span>
+          <span class="meta-lbl" data-en="Designer / piece" data-hi="डिज़ाइनर / पीस">Designer / piece</span>
+        </div>
+        <div class="meta-sep"></div>
+        <div class="meta-item">
+          <span class="meta-val">813201</span>
+          <span class="meta-lbl" data-en="Village Pipra" data-hi="गाँव पिपरा">Village Pipra</span>
+        </div>
+        <div class="meta-sep"></div>
+        <div class="meta-item">
+          <span class="meta-val">92046 21153</span>
+          <span class="meta-lbl" data-en="Direct WhatsApp" data-hi="डायरेक्ट व्हाट्सएप">Direct WhatsApp</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LUXURY EDITORIAL MARQUEE STRIP -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span>INTERLOCKING PAVER BLOCKS</span><i></i>
+        <span>SIMPLE ₹25 / PC</span><i></i>
+        <span>DESIGNER ₹28–30 / PC</span><i></i>
+        <span>VILLAGE PIPRA · 813201</span><i></i>
+        <span>BIHAR DIRECT SUPPLY</span><i></i>
+        <span>LIVE ORDER TRACKING</span><i></i>
+        <span>WHATSAPP 92046 21153</span><i></i>
+        <span>INTERLOCKING PAVER BLOCKS</span><i></i>
+        <span>SIMPLE ₹25 / PC</span><i></i>
+        <span>DESIGNER ₹28–30 / PC</span><i></i>
+        <span>VILLAGE PIPRA · 813201</span><i></i>
+        <span>BIHAR DIRECT SUPPLY</span><i></i>
+        <span>LIVE ORDER TRACKING</span><i></i>
+        <span>WHATSAPP 92046 21153</span><i></i>
+      </div>
+    </div>
+
+    <!-- SCROLL SCENE: blocks assemble into the finished driveway (motion.js) -->
+    <section class="lay-scene" id="layScene">
+      <div class="lay-pin">
+        <img class="lay-photo" src="assets/images/laid-hexagon-courtyard.jpg" alt="Finished driveway laid with red, sand and charcoal paver blocks" loading="lazy" decoding="async" />
+        <canvas class="lay-canvas" aria-hidden="true"></canvas>
+        <div class="lay-shade" aria-hidden="true"></div>
+        <div class="lay-copy container">
+          <div class="lay-step">
+            <h2 data-en="Ek ek block." data-hi="एक एक ब्लॉक.">Ek ek block.</h2>
+            <p data-en="Scroll karo aur farsh ko bichhte hue dekho." data-hi="स्क्रॉल करो और फर्श को बिछते हुए देखो.">Scroll karo aur farsh ko bichhte hue dekho.</p>
+          </div>
+          <div class="lay-step">
+            <h2 data-en="Sahi jagah." data-hi="सही जगह.">Sahi jagah.</h2>
+            <p data-en="Har piece apne padosi se lock hota hai. Isi ko interlocking kehte hain." data-hi="हर पीस अपने पड़ोसी से लॉक होता है. इसी को इंटरलॉकिंग कहते हैं.">Har piece apne padosi se lock hota hai. Isi ko interlocking kehte hain.</p>
+          </div>
+          <div class="lay-step">
+            <h2 data-en="Poora aangan." data-hi="पूरा आँगन.">Poora aangan.</h2>
+            <p data-en="Red, sand aur charcoal: teen rang, ek design." data-hi="रेड, सैंड और चारकोल: तीन रंग, एक डिज़ाइन.">Red, sand aur charcoal: teen rang, ek design.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: REALISTIC 3D PAVER STUDIO (ZERO Three.js · Photoreal + Beveled Laying) -->
+    <section class="section studio3d-section" id="studio3d">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="01 · REALISTIC 3D STUDIO" data-hi="01 · रियलिस्टिक 3D स्टूडियो">01 · REALISTIC 3D STUDIO</span>
+          <h2 class="display-title" data-en="3D DEPTH &amp;<br/>LAYING VIEW." data-hi="3D डेप्थ और<br/>लेइंग व्यू.">3D DEPTH &amp;<br/>LAYING VIEW.</h2>
+          <p class="section-sub" data-en="Asli studio concrete textures, 3D tilt depth aur beveled auto-laying floor — ultra-fast, lightweight aur bina heavy WebGL ke." data-hi="असली स्टूडियो कंक्रीट टेक्सचर, 3D टिल्ट डेप्थ और ऑटो-लेइंग फ़्लोर — एकदम रियलिस्टिक और सुपर फ़ास्ट।">Asli studio concrete textures, 3D tilt depth aur beveled auto-laying floor — ultra-fast, lightweight aur bina heavy WebGL ke.</p>
+        </div>
+        <div class="s3d-mode-pills">
+          <button type="button" class="s3d-mode-btn active" data-mode="photo" data-en="Realistic 3D View" data-hi="रियलिस्टिक 3D व्यू">Realistic 3D View</button>
+          <button type="button" class="s3d-mode-btn" data-mode="laying" data-en="Auto Laying 3D" data-hi="ऑटो लेइंग 3D">Auto Laying 3D</button>
+        </div>
+      </div>
+
+      <div class="container s3d-shell">
+        <div class="s3d-stage r3d-stage" id="r3dStage">
+          <!-- MODE A: Hyper-Realistic Multi-Layer 3D Photo Tilt Stage -->
+          <div class="r3d-photo-pane f-studio" id="r3dPhotoPane">
+            <div class="r3d-spotlight" aria-hidden="true"></div>
+            <div class="r3d-tilt-rig" id="r3dTiltRig">
+              <div class="r3d-frame">
+                <img id="r3dPhotoImg" src="assets/images/shape-hexagon.jpg" alt="Realistic 3D Hexagon concrete paver block" />
+                <div class="r3d-sheen" aria-hidden="true"></div>
+                <div class="r3d-rim" aria-hidden="true"></div>
+              </div>
+              <div class="r3d-float-badge b-top">
+                <span class="pulse-dot"></span>
+                <span id="r3dThickTag">60mm / 80mm</span>
+              </div>
+              <div class="r3d-float-badge b-bottom">
+                <span id="r3dSpecTag">3-Shade Optical</span>
+              </div>
+            </div>
+            <div class="r3d-top-controls" id="r3dPhotoBar">
+              <div class="r3d-mini-group">
+                <button type="button" class="hud-action-btn r3d-sub-btn active" data-sub="shape">Block Shape</button>
+                <button type="button" class="hud-action-btn r3d-sub-btn" data-sub="laid">Laid Floor</button>
+              </div>
+              <div class="r3d-mini-group">
+                <button type="button" class="hud-action-btn r3d-mood-btn active" data-mood="studio">Studio</button>
+                <button type="button" class="hud-action-btn r3d-mood-btn" data-mood="warm">Terracotta</button>
+                <button type="button" class="hud-action-btn r3d-mood-btn" data-mood="wet">Wet Gloss</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE B: Pure CSS 3D Isometric Auto-Laying Geometry Floor -->
+          <div class="r3d-laying-pane hidden" id="r3dLayingPane">
+            <div class="r3d-top-controls" id="r3dLayingBar">
+              <div class="r3d-mini-group">
+                <button type="button" class="hud-action-btn r3d-angle-btn active" data-angle="iso">Isometric 3D</button>
+                <button type="button" class="hud-action-btn r3d-angle-btn" data-angle="edge">Edge 80mm</button>
+                <button type="button" class="hud-action-btn r3d-angle-btn" data-angle="top">Top Plan</button>
+              </div>
+              <button type="button" class="hud-action-btn active" id="r3dReplayBtn">Replay Laying</button>
+            </div>
+            <div class="r3d-scene-3d">
+              <div class="r3d-floor-plane angle-iso" id="r3dFloorPlane">
+                <div class="r3d-bed" aria-hidden="true"></div>
+                <div class="r3d-floor-grid" id="r3dFloorGrid"></div>
+              </div>
+            </div>
+            <span class="r3d-drag-hint">Drag anywhere to rotate angle</span>
+          </div>
+
+          <!-- Bottom Shape + Color Selector -->
+          <div class="s3d-bottom-hud">
+            <div class="s3d-shape-strip" role="group" aria-label="Select popular paver design">
+              <button type="button" class="s3d-shape-btn" data-shape="ishape">I-Shape</button>
+              <button type="button" class="s3d-shape-btn" data-shape="zigzag">Zig-Zag</button>
+              <button type="button" class="s3d-shape-btn" data-shape="cosmic">Cosmic</button>
+              <button type="button" class="s3d-shape-btn" data-shape="hexagon">Hexagon</button>
+              <button type="button" class="s3d-shape-btn active" data-shape="trihex3d">3D Hex Cube</button>
+              <button type="button" class="s3d-shape-btn" data-shape="grass">Grass Paver</button>
+            </div>
+            <div class="s3d-color-strip" role="group" aria-label="Select 3D color combination">
+              <button type="button" class="s3d-color-btn active" data-scheme="tri" title="3-Color Mix">
+                <i style="background:#2A2E35"></i><i style="background:#C3AE8A"></i><i style="background:#B44F33"></i>
+              </button>
+              <button type="button" class="s3d-color-btn" data-scheme="redgrey" title="Red + Grey">
+                <i style="background:#B44F33"></i><i style="background:#878B91"></i>
+              </button>
+              <button type="button" class="s3d-color-btn" data-scheme="luxury" title="Charcoal + Sand">
+                <i style="background:#272A30"></i><i style="background:#C8B594"></i>
+              </button>
+              <button type="button" class="s3d-color-btn" data-scheme="grey" title="Only Grey">
+                <i style="background:#888C92"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="s3d-side-card">
+          <div>
+            <span class="tier-pill tier-pill-accent" id="r3dShapeTier">DESIGNER</span>
+            <h3 class="s3d-title" id="r3dShapeName">3D Hex Cube</h3>
+            <div class="s3d-rate" id="r3dShapeRate">₹30 / pc</div>
+            <p class="s3d-desc" id="r3dShapeDesc">Charcoal, sandstone aur terracotta 3D cube bevel — villa porch aur courtyard ka exact showroom match.</p>
+          </div>
+
+          <div class="s3d-features">
+            <div><span>Visual Engine</span><strong>Studio Photo + CSS 3D Depth</strong></div>
+            <div><span>Surface Finish</span><strong>Matte Chamfer Concrete</strong></div>
+            <div><span>Simple / Designer</span><strong>₹25 se ₹30 / piece</strong></div>
+          </div>
+
+          <div class="s3d-cta-stack">
+            <button type="button" class="glow-cta full" id="r3dCalcBtn" data-shape-id="hexagon" data-en="Calculate This Block" data-hi="इसका खर्च निकालें">Calculate This Block</button>
+            <a id="r3dWaBtn" class="btn-pill btn-pill-wa full" href="https://wa.me/919204621153" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.5 0 .18 5.32.18 11.86c0 2.09.55 4.13 1.59 5.93L.08 24l6.37-1.67a11.83 11.83 0 005.59 1.42h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.39-8.41zM12.05 21.75h-.01a9.84 9.84 0 01-5.02-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.85 9.85 0 01-1.51-5.24c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.8 9.8 0 012.9 6.98c0 5.45-4.43 9.89-9.86 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+              <span data-en="WhatsApp Par Order Karein" data-hi="व्हाट्सएप पर ऑर्डर करें">WhatsApp Par Order Karein</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PAVER BLOCK SHAPES — SPLIT-SCREEN SHOWROOM (V2 + V4 style) -->
+    <section class="section shapes-section" id="shapes">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="02 · PAVER BLOCK SHAPES" data-hi="02 · पेवर ब्लॉक शेप्स">02 · PAVER BLOCK SHAPES</span>
+          <h2 class="display-title" data-en="PEHLE SHAPE<br/>DEKHO." data-hi="पहले शेप<br/>देखो.">PEHLE SHAPE<br/>DEKHO.</h2>
+          <p class="section-sub" data-en="Alag-alag shape, alag interlocking strength aur look. Kisi bhi card par click karke spotlight preview kholein ya direct calculator mein jodein." data-hi="अलग-अलग शेप, अलग इंटरलॉकिंग मज़बूती और लुक। किसी भी कार्ड पर क्लिक करके स्पॉटलाइट प्रीव्यू खोलें या सीधे कैलकुलेटर में जोड़ें।">Alag-alag shape, alag interlocking strength aur look. Kisi bhi card par click karke spotlight preview kholein ya direct calculator mein jodein.</p>
+        </div>
+        <div class="filter-tabs" role="tablist" aria-label="Filter paver shapes">
+          <button class="filter-tab active" data-filter="all" type="button" data-en="Popular Designs (6)" data-hi="पॉपुलर डिज़ाइन (6)">Popular Designs (6)</button>
+          <button class="filter-tab" data-filter="simple" type="button" data-en="Simple · ₹25" data-hi="सिंपल · ₹25">Simple · ₹25</button>
+          <button class="filter-tab" data-filter="designer" type="button" data-en="Designer · ₹28–30" data-hi="डिज़ाइनर · ₹28–30">Designer · ₹28–30</button>
+        </div>
+      </div>
+
+      <div class="showroom-stack container" id="showroomStack">
+        <!-- Populated dynamically from app.js PAVER_DATA for single source of truth -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: TOP-DOWN SPATIAL SITE EXPLORER (V3 Train Map Inspiration) -->
+    <section class="section explorer-section" id="explorer">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="03 · INTERACTIVE SITE MAP" data-hi="03 · इंटरैक्टिव साइट मैप">03 · INTERACTIVE SITE MAP</span>
+          <h2 class="display-title" data-en="UPAR SE DEKHO,<br/>ANDAR ZOOM KARO." data-hi="ऊपर से देखो,<br/>अंदर ज़ूम करो.">UPAR SE DEKHO,<br/>ANDAR ZOOM KARO.</h2>
+          <p class="section-sub" data-en="Har jagah ka apna best paver design hota hai. Niche kisi bhi glowing zone pin par click karein — us jagah ka real paved look turant zoom hoke khulega." data-hi="हर जगह का अपना बेस्ट पेवर डिज़ाइन होता है। नीचे किसी भी ज़ोन पिन पर क्लिक करें — उस जगह का रियल पेव्ड लुक तुरंत ज़ूम होकर खुलेगा।">Har jagah ka apna best paver design hota hai. Niche kisi bhi glowing zone pin par click karein — us jagah ka real paved look turant zoom hoke khulega.</p>
+        </div>
+      </div>
+
+      <div class="aerial-map-wrap container">
+        <div class="aerial-map" id="aerialMap">
+          <img src="assets/images/laid-topdown-plaza.jpg" loading="lazy" decoding="async" alt="Top-down architectural view of interlocking paver block layout with parking bays and central lane" class="aerial-img" />
+          <div class="aerial-tint" aria-hidden="true"></div>
+
+          <!-- 4 Interactive Hotspots -->
+          <button class="zone-pin" style="left: 24%; top: 50%;" data-zone="0" type="button">
+            <span class="pin-ring"></span>
+            <span class="pin-num">01</span>
+            <span class="pin-label">
+              <strong>Main Gali / Road</strong>
+              <small>Zig-Zag / I-Shape · ₹25/pc</small>
+            </span>
+          </button>
+
+          <button class="zone-pin" style="left: 52%; top: 24%;" data-zone="1" type="button">
+            <span class="pin-ring"></span>
+            <span class="pin-num">02</span>
+            <span class="pin-label">
+              <strong>Luxury Driveway</strong>
+              <small>Herringbone · ₹25–28/pc</small>
+            </span>
+          </button>
+
+          <button class="zone-pin" style="left: 72%; top: 52%;" data-zone="2" type="button">
+            <span class="pin-ring"></span>
+            <span class="pin-num">03</span>
+            <span class="pin-label">
+              <strong>Car Porch &amp; Courtyard</strong>
+              <small>3D Hexagon · ₹30/pc</small>
+            </span>
+          </button>
+
+          <button class="zone-pin" style="left: 44%; top: 76%;" data-zone="3" type="button">
+            <span class="pin-ring"></span>
+            <span class="pin-num">04</span>
+            <span class="pin-label">
+              <strong>Green Parking &amp; Garden</strong>
+              <small>Grass Paver · ₹30/pc</small>
+            </span>
+          </button>
+
+          <div class="aerial-bottom-bar">
+            <span data-en="Tap any pin to dive inside the paved surface" data-hi="किसी भी पिन पर टैप करके अंदर का लुक देखें">Tap any pin to dive inside the paved surface</span>
+            <div class="aerial-quick-links">
+              <button type="button" class="mini-zone-btn" data-zone="0">01 Gali</button>
+              <button type="button" class="mini-zone-btn" data-zone="1">02 Driveway</button>
+              <button type="button" class="mini-zone-btn" data-zone="2">03 Courtyard</button>
+              <button type="button" class="mini-zone-btn" data-zone="3">04 Garden</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LAID LOOKS & PATTERN GALLERY ("Bichhane Ke Baad Ka Look") -->
+    <section class="section looks-section" id="looks">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="04 · LAID LOOKS &amp; PATTERNS" data-hi="04 · बिछाने के बाद के डिज़ाइन">04 · LAID LOOKS &amp; PATTERNS</span>
+          <h2 class="display-title" data-en="BICHHANE KE BAAD<br/>KA ASLI LOOK." data-hi="बिछाने के बाद<br/>का असली लुक.">BICHHANE KE BAAD<br/>KA ASLI LOOK.</h2>
+          <p class="section-sub" data-en="Ek hi block alag laying pattern mein bilkul naya look deta hai. Niche pattern badlo aur Day / Golden Hour / Wet Sheen finish check karo." data-hi="एक ही ब्लॉक अलग लेइंग पैटर्न में बिल्कुल नया लुक देता है। नीचे पैटर्न बदलो और Day / Golden Hour / Wet Sheen फिनिश चेक करो।">Ek hi block alag laying pattern mein bilkul naya look deta hai. Niche pattern badlo aur Day / Golden Hour / Wet Sheen finish check karo.</p>
+        </div>
+      </div>
+
+      <div class="look-stage-wrap container">
+        <div class="look-tabs" id="lookTabs" role="tablist">
+          <!-- Filled by JS -->
+        </div>
+
+        <div class="look-viewer">
+          <div class="look-photo-box" id="lookPhotoBox">
+            <img id="lookMainImg" src="assets/images/hero-after-paved.jpg" loading="lazy" decoding="async" alt="Installed paver block street pattern" class="look-main-img" />
+            <div class="look-img-overlay"></div>
+            <div class="look-lighting-pills" role="group" aria-label="Lighting preview">
+              <button type="button" class="light-btn active" data-mood="golden" data-en="Golden Hour" data-hi="गोल्डन ऑवर">Golden Hour</button>
+              <button type="button" class="light-btn" data-mood="day" data-en="Bright Day" data-hi="दिन की धूप">Bright Day</button>
+              <button type="button" class="light-btn" data-mood="wet" data-en="Wet Monsoon Sheen" data-hi="गीला बारिश लुक">Wet Monsoon Sheen</button>
+            </div>
+            <div class="look-caption-bar">
+              <div>
+                <span class="look-tag" id="lookTag">PATTERN 01</span>
+                <h3 id="lookTitle">Gali Interlock Corridor</h3>
+                <p id="lookDesc">Terracotta, sand, and charcoal blocks arranged for maximum interlocking strength.</p>
+              </div>
+              <div class="look-price-cta">
+                <span class="look-rate" id="lookRate">₹25 – ₹28 / pc</span>
+                <button type="button" class="btn-pill btn-pill-accent" id="lookUseInCalc" data-en="Calculate This Look" data-hi="इसका खर्च निकालें">Calculate This Look</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pattern-card">
+            <span class="pattern-card-eyebrow" data-en="POPULAR DESIGNS GALLERY" data-hi="पॉपुलर डिज़ाइन गैलरी">POPULAR DESIGNS GALLERY</span>
+            <div class="pattern-svg-box" id="patternSvgBox"></div>
+            <h4 id="patternName">Running Zig-Zag Bond</h4>
+            <ul class="pattern-specs" id="patternSpecs"></ul>
+            <div class="color-combo-preview">
+              <span class="combo-lbl" data-en="Popular Color Mix" data-hi="पसंदीदा कलर मिक्स">Popular Color Mix</span>
+              <div class="swatch-row" id="lookSwatches"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: TRANSPARENT PRICING (₹25 SIMPLE vs ₹30 DESIGNER) -->
+    <section class="section pricing-section" id="pricing">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="05 · SEEDHA RATE CARD" data-hi="05 · सीधा रेट कार्ड">05 · SEEDHA RATE CARD</span>
+          <h2 class="display-title" data-en="SIMPLE ₹25.<br/>DESIGNER ₹30 TAK." data-hi="सिंपल ₹25.<br/>डिज़ाइनर ₹30 तक.">SIMPLE ₹25.<br/>DESIGNER ₹30 TAK.</h2>
+          <p class="section-sub" data-en="Koi chhupa hua charge nahi. Seedha per-piece rate dekh kar budget banao aur bulk quantity ke liye WhatsApp par best deal pao." data-hi="कोई छुपा हुआ चार्ज नहीं। सीधा प्रति-पीस रेट देखकर बजट बनाओ और बल्क ऑर्डर के लिए व्हाट्सएप पर बेस्ट डील पाओ।">Koi chhupa hua charge nahi. Seedha per-piece rate dekh kar budget banao aur bulk quantity ke liye WhatsApp par best deal pao.</p>
+        </div>
+      </div>
+
+      <div class="rate-lock-banner container">
+        <div class="rl-left">
+          <span class="tier-pill tier-pill-accent">LIMITED RATE LOCK</span>
+          <h3>Aaj ka rate 15 din tak lock karein</h3>
+          <p>Cement aur freight badhne se pehle sirf 20% advance booking par <strong>₹25 simple</strong> / <strong>₹28–30 designer</strong> rate fix rakhein.</p>
+        </div>
+        <button type="button" class="glow-cta" data-open-deliver>
+          <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Lock Today's Rate</span>
+        </button>
+      </div>
+
+      <div class="pricing-grid container">
+        <div class="price-card">
+          <div class="price-card-top">
+            <span class="tier-pill">SIMPLE SERIES</span>
+            <span class="tier-use" data-en="Daily &amp; Heavy Use" data-hi="रोज़मर्रा और हैवी यूज़">Daily &amp; Heavy Use</span>
+          </div>
+          <div class="price-amount">
+            <span class="currency">₹</span><span class="num">25</span><span class="per">/ piece</span>
+          </div>
+          <p class="price-desc" data-en="Strong interlocking concrete paver blocks for village lanes, colony roads, shops, boundary paths, and regular courtyards." data-hi="गली, कॉलोनी रोड, दुकान, बाउंड्री पाथ और आम आंगन के लिए मज़बूत इंटरलॉकिंग पेवर ब्लॉक।">Strong interlocking concrete paver blocks for village lanes, colony roads, shops, boundary paths, and regular courtyards.</p>
+          <ul class="price-list">
+            <li>I-Shape (Dumble) Paver Block</li>
+            <li>Zig-Zag (Unipaver) Interlock</li>
+            <li data-en="Grey, Terracotta Red &amp; Sand options" data-hi="ग्रे, टेराकोटा रेड और सैंड कलर">Grey, Terracotta Red &amp; Sand options</li>
+            <li data-en="Fast locking, heavy load ready" data-hi="मज़बूत लॉकिंग, भारी लोड के लिए रेडी">Fast locking, heavy load ready</li>
+          </ul>
+          <button type="button" class="btn-pill btn-pill-ghost full calc-preset-btn" data-shape-id="ishape" data-en="Calculate ₹25/pc Estimate →" data-hi="₹25/पीस के हिसाब से खर्च निकालें →">Calculate ₹25/pc Estimate →</button>
+        </div>
+
+        <div class="price-card price-card-featured">
+          <div class="price-card-top">
+            <span class="tier-pill tier-pill-accent">DESIGNER SERIES</span>
+            <span class="tier-use" data-en="Premium Look" data-hi="प्रीमियम लुक">Premium Look</span>
+          </div>
+          <div class="price-amount">
+            <span class="currency">₹</span><span class="num">28–30</span><span class="per">/ piece</span>
+          </div>
+          <p class="price-desc" data-en="Eye-catching geometric shapes and vibrant color combinations that turn home porches, villas, parking, and gardens into showpieces." data-hi="घर के पोर्च, विला, पार्किंग और गार्डन को शोरूम जैसा लुक देने वाले खास डिज़ाइनर पेवर ब्लॉक।">Eye-catching geometric shapes and vibrant color combinations that turn home porches, villas, parking, and gardens into showpieces.</p>
+          <ul class="price-list">
+            <li>Cosmic (3-Lobe Trihex) — <strong>₹28 / pc</strong></li>
+            <li>Flat Hexagon Terrazzo — <strong>₹30 / pc</strong></li>
+            <li>3D Tri-Hex Optical &amp; Grass Paver — <strong>₹30 / pc</strong></li>
+            <li data-en="Multi-color combos &amp; crisp beveled finish" data-hi="मल्टी-कलर कॉम्बो और शार्प बेवेल फिनिश">Multi-color combos &amp; crisp beveled finish</li>
+          </ul>
+          <button type="button" class="btn-pill btn-pill-accent full calc-preset-btn" data-shape-id="hexagon" data-en="Calculate Designer Estimate →" data-hi="डिज़ाइनर का खर्च निकालें →">Calculate Designer Estimate →</button>
+        </div>
+      </div>
+
+      <p class="pricing-note container" data-en="Note: Transportation/delivery aur installation (lagane ka kaam) location ke hisaab se alag se confirm kiya jayega. Asli photos factory/stock ke hisaab se WhatsApp par bhi bhej diye jayenge." data-hi="नोट: डिलीवरी और लगाने का खर्च लोकेशन के हिसाब से अलग से कन्फर्म किया जाएगा। असली स्टॉक फोटो व्हाट्सएप पर भी भेज दी जाएंगी।">Note: Transportation/delivery aur installation (lagane ka kaam) location ke hisaab se alag se confirm kiya jayega. Asli photos factory/stock ke hisaab se WhatsApp par bhi bhej diye jayenge.</p>
+    </section>
+
+    <!-- SECTION 6: INTERACTIVE BLOCK & COST CALCULATOR + WHATSAPP ORDER -->
+    <section class="section calc-section" id="calculator">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="06 · INSTANT CALCULATOR" data-hi="06 · तुरंत खर्च कैलकुलेटर">06 · INSTANT CALCULATOR</span>
+          <h2 class="display-title" data-en="APNA HISAB<br/>KHUD BANAO." data-hi="अपना हिसाब<br/>खुद बनाओ.">APNA HISAB<br/>KHUD BANAO.</h2>
+          <p class="section-sub" data-en="Area daalo ya direct pieces chuno — turant estimated bill dekho aur ek click mein WhatsApp par bhej do." data-hi="एरिया डालो या सीधे पीस चुनो — तुरंत अनुमानित बिल देखो और एक क्लिक में व्हाट्सएप पर भेज दो।">Area daalo ya direct pieces chuno — turant estimated bill dekho aur ek click mein WhatsApp par bhej do.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid container">
+        <div class="calc-form-card">
+          <div class="calc-group">
+            <label class="calc-label" data-en="1. Paver Shape Chuno" data-hi="1. पेवर शेप चुनें">1. Paver Shape Chuno</label>
+            <div class="shape-picker" id="calcShapePicker"></div>
+          </div>
+
+          <div class="calc-group">
+            <label class="calc-label" data-en="2. Kitna Chahiye?" data-hi="2. कितना चाहिए?">2. Kitna Chahiye?</label>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" data-mode="pieces" data-en="Direct Pieces (Pcs)" data-hi="सीधे पीस (Pcs)">Direct Pieces (Pcs)</button>
+              <button type="button" class="mode-btn" data-mode="area" data-en="By Area (L × W ft)" data-hi="एरिया से (L × W ft)">By Area (L × W ft)</button>
+            </div>
+
+            <div id="modePiecesPanel" class="mode-panel">
+              <div class="qty-row">
+                <button type="button" class="qty-step" id="qtyMinus">−</button>
+                <input type="number" id="piecesInput" min="10" max="50000" step="10" value="500" aria-label="Number of paver blocks" />
+                <button type="button" class="qty-step" id="qtyPlus">+</button>
+              </div>
+              <input type="range" id="piecesRange" min="50" max="5000" step="50" value="500" class="styled-range" aria-label="Paver block quantity slider" />
+              <div class="quick-qty">
+                <button type="button" data-qty="200">200 pcs</button>
+                <button type="button" data-qty="500">500 pcs</button>
+                <button type="button" data-qty="1000">1,000 pcs</button>
+                <button type="button" data-qty="2500">2,500 pcs</button>
+              </div>
+            </div>
+
+            <div id="modeAreaPanel" class="mode-panel hidden">
+              <div class="area-inputs">
+                <div>
+                  <span class="mini-lbl" data-en="Length (feet)" data-hi="लंबाई (फीट)">Length (feet)</span>
+                  <input type="number" id="areaLength" min="1" value="30" />
+                </div>
+                <span class="times-sign">×</span>
+                <div>
+                  <span class="mini-lbl" data-en="Width (feet)" data-hi="चौड़ाई (फीट)">Width (feet)</span>
+                  <input type="number" id="areaWidth" min="1" value="15" />
+                </div>
+                <div>
+                  <span class="mini-lbl" data-en="Approx pcs / sq.ft." data-hi="लगभग पीस / sq.ft.">Approx pcs / sq.ft.</span>
+                  <input type="number" id="pcsPerSqft" min="0.5" max="8" step="0.1" value="1.5" />
+                </div>
+              </div>
+              <label class="waste-check">
+                <input type="checkbox" id="wasteToggle" checked />
+                <span data-en="+10% Extra Cutting &amp; Wastage Margin (Recommended)" data-hi="+10% एक्स्ट्रा कटिंग व वेस्टेज जोड़ें (सुझाया गया)">+10% Extra Cutting &amp; Wastage Margin (Recommended)</span>
+              </label>
+              <p class="area-hint" id="areaHint">450 sq.ft. area · approx estimate (final count block size ke hisaab se WhatsApp par confirm hoga)</p>
+            </div>
+          </div>
+
+          <div class="calc-group">
+            <label class="calc-label" data-en="3. Pasandida Color Combination" data-hi="3. पसंदीदा कलर कॉम्बिनेशन">3. Pasandida Color Combination</label>
+            <div class="color-choice-row" id="colorChoices">
+              <button type="button" class="color-chip active" data-color="Terracotta Red + Concrete Grey">
+                <span class="chip-dots"><i style="background:#B54F32"></i><i style="background:#7E8289"></i></span>
+                <span>Red + Grey</span>
+              </button>
+              <button type="button" class="color-chip" data-color="Charcoal + Sand + Terracotta">
+                <span class="chip-dots"><i style="background:#2A2D34"></i><i style="background:#C2AE8C"></i><i style="background:#B54F32"></i></span>
+                <span>3-Color Mix</span>
+              </button>
+              <button type="button" class="color-chip" data-color="Concrete Grey">
+                <span class="chip-dots"><i style="background:#7E8289"></i></span>
+                <span>Only Grey</span>
+              </button>
+              <button type="button" class="color-chip" data-color="Custom / Discuss on WhatsApp">
+                <span class="chip-dots"><i style="background:#D9683A"></i></span>
+                <span>Custom</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="calc-group two-col">
+            <div>
+              <label class="calc-label" for="custName" data-en="Aapka Naam (Optional)" data-hi="आपका नाम (वैकल्पिक)">Aapka Naam (Optional)</label>
+              <input type="text" id="custName" class="text-field" placeholder="e.g. Rajesh Kumar" />
+            </div>
+            <div>
+              <label class="calc-label" for="custLocation" data-en="Gali / Area / Village" data-hi="गली / एरिया / गाँव">Gali / Area / Village</label>
+              <input type="text" id="custLocation" class="text-field" placeholder="City, area or pincode" />
+            </div>
+          </div>
+        </div>
+
+        <aside class="calc-summary-card">
+          <div class="summary-preview">
+            <img id="sumImg" src="assets/images/shape-ishape.jpg" alt="Selected paver block" />
+            <div class="sum-badge" id="sumTier">SIMPLE</div>
+          </div>
+
+          <div class="summary-body">
+            <div class="sum-title-row">
+              <h3 id="sumName">I-Shape Paver</h3>
+              <span id="sumRate">₹25 / pc</span>
+            </div>
+
+            <div class="sum-rows">
+              <div class="sum-row">
+                <span data-en="Quantity" data-hi="मात्रा (पीस)">Quantity</span>
+                <strong id="sumQty">500 pcs</strong>
+              </div>
+              <div class="sum-row">
+                <span data-en="Color Mix" data-hi="कलर मिक्स">Color Mix</span>
+                <strong id="sumColor">Red + Grey</strong>
+              </div>
+              <div class="sum-row">
+                <span data-en="Rate / piece" data-hi="रेट / पीस">Rate / piece</span>
+                <strong id="sumUnitRate">₹25</strong>
+              </div>
+              <div class="sum-row total-row">
+                <span data-en="Estimated Total" data-hi="अनुमानित कुल">Estimated Total</span>
+                <strong id="sumTotal">₹12,500</strong>
+              </div>
+            </div>
+
+            <div class="bulk-nudge" id="bulkNudge">1,000+ pcs book karne par priority trolley slot aur bulk rate discount — WhatsApp par confirm karein.</div>
+
+            <p class="sum-disclaimer" data-en="Delivery &amp; laying charge alag se location par depend karega." data-hi="डिलीवरी और लेइंग चार्ज लोकेशन के अनुसार अलग होगा।">Delivery &amp; laying charge alag se location par depend karega.</p>
+
+            <button type="button" class="glow-cta full btn-lg" data-open-deliver>
+              <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span data-en="Deliver Now / Book Order" data-hi="अभी डिलीवर करें / बुक करें">Deliver Now / Book Order</span>
+            </button>
+
+            <a id="waOrderBtn" class="btn-pill btn-pill-wa full" style="margin-top:10px" href="https://wa.me/919204621153" target="_blank" rel="noopener">
+              <span class="wa-dot"></span>
+              <span data-en="Send Estimate on WhatsApp" data-hi="व्हाट्सएप पर ऑर्डर भेजें">Send Estimate on WhatsApp</span>
+            </a>
+
+            <div class="sum-sub-actions">
+              <button type="button" class="btn-text" id="copyEstimateBtn" data-en="Copy Estimate Text" data-hi="हिसाब कॉपी करें">Copy Estimate Text</button>
+              <a href="tel:+919204621153" class="btn-text">Call: 92046 21153</a>
+            </div>
+            <div class="copy-toast" id="copyToast" role="status">Copied to clipboard!</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 7: HOW IT WORKS (3-STEP EDITORIAL PROCESS) -->
+    <section class="section process-section">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="07 · KAISE ORDER KAREIN" data-hi="07 · कैसे ऑर्डर करें">07 · KAISE ORDER KAREIN</span>
+          <h2 class="display-title" data-en="TEEN ASAN<br/>STEPS." data-hi="तीन आसान<br/>स्टेप्स.">TEEN ASAN<br/>STEPS.</h2>
+        </div>
+      </div>
+      <div class="process-grid container">
+        <article class="proc-card">
+          <span class="proc-num">01</span>
+          <div class="proc-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <h3 data-en="Shape &amp; Pattern Chuno" data-hi="शेप और पैटर्न चुनें">Shape &amp; Pattern Chuno</h3>
+          <p data-en="3D Studio aur Laid Looks dekh kar ₹25 simple ya ₹28–30 designer block decide karein." data-hi="3D स्टूडियो और बिछा लुक देखकर ₹25 सिंपल या ₹28–30 डिज़ाइनर ब्लॉक चुनें।">3D Studio aur Laid Looks dekh kar ₹25 simple ya ₹28–30 designer block decide karein.</p>
+        </article>
+        <article class="proc-card">
+          <span class="proc-num">02</span>
+          <div class="proc-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/></svg>
+          </div>
+          <h3 data-en="Instant Bill &amp; Book" data-hi="तुरंत बिल और बुकिंग">Instant Bill &amp; Book</h3>
+          <p data-en="Length × Width daalo, +10% cutting margin ke saath estimate pao aur Deliver Now ya WhatsApp se book karo." data-hi="लंबाई × चौड़ाई डालो, +10% कटिंग मार्जिन के साथ बिल पाओ और तुरंत बुक करो।">Length × Width daalo, +10% cutting margin ke saath estimate pao aur Deliver Now ya WhatsApp se book karo.</p>
+        </article>
+        <article class="proc-card">
+          <span class="proc-num">03</span>
+          <div class="proc-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
+          <h3 data-en="Live Track &amp; Dispatch" data-hi="लाइव ट्रैक और डिलीवरी">Live Track &amp; Dispatch</h3>
+          <p data-en="Village Pipra (813201) se tractor/trolley seedha aapki gali tak — live dark route map par status dekhein." data-hi="गाँव पिपरा (813201) से ट्रैक्टर/ट्रॉली सीधे आपकी गली तक — लाइव मैप पर ट्रैक करें।">Village Pipra (813201) se tractor/trolley seedha aapki gali tak — live dark route map par status dekhein.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 8: PLANT LOCATION (VILLAGE PIPRA, 813201) -->
+    <section class="section location-section" id="location">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="08 · HAMARA PLANT &amp; ADDRESS" data-hi="08 · हमारा प्लांट और पता">08 · HAMARA PLANT &amp; ADDRESS</span>
+          <h2 class="display-title" data-en="VILLAGE PIPRA,<br/>813201." data-hi="गाँव पिपरा,<br/>813201.">VILLAGE PIPRA,<br/>813201.</h2>
+          <p class="section-sub" data-en="Direct factory se aapke ghar aur gali tak fast tractor / trolley supply." data-hi="सीधे फैक्ट्री से आपके घर और गली तक तेज़ ट्रैक्टर / ट्रॉली सप्लाई।">Direct factory se aapke ghar aur gali tak fast tractor / trolley supply.</p>
+        </div>
+      </div>
+
+      <div class="location-grid container">
+        <div class="loc-map-card">
+          <div id="plantMiniMap" class="plant-mini-map" aria-label="Village Pipra 813201 area map"></div>
+          <div class="loc-map-chip">
+            <span class="pulse-dot"></span>
+            <span>Village Pipra · PIN 813201 · Bihar</span>
+          </div>
+        </div>
+
+        <aside class="loc-info-card">
+          <div>
+            <span class="tier-pill tier-pill-accent">FACTORY &amp; DISPATCH</span>
+            <h3>Abhi Tile and Blocks</h3>
+            <p class="loc-addr">
+              <strong>Village Pipra</strong><br/>
+              Asarganj Area · PIN Code: <strong>813201</strong><br/>
+              Bihar, India
+            </p>
+            <small class="loc-pin-note">Map shows Asarganj / PIN 813201 region. Call or WhatsApp for exact factory gate directions.</small>
+          </div>
+
+          <div class="loc-meta-list">
+            <div><span>Phone / WhatsApp</span><strong>+91 92046 21153</strong></div>
+            <div><span>Timing</span><strong>Mon – Sun · 7:00 AM – 7:00 PM</strong></div>
+            <div><span>Supply Mode</span><strong>Retail &amp; Bulk · Tractor / Truck</strong></div>
+          </div>
+
+          <div class="loc-actions">
+            <a class="glow-cta full" href="https://www.google.com/maps/search/?api=1&query=Pipra+813201+Bihar" target="_blank" rel="noopener">
+              <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Open in Google Maps</span>
+            </a>
+            <button type="button" class="glass-btn full" id="copyAddrBtn">Copy Full Address</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 9: CLEAN HAIRLINE FAQ ACCORDION -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-wrap">
+        <div class="faq-head">
+          <span class="eyebrow" data-en="09 · AKSAR PUCHHE GAYE SAWAL" data-hi="09 · अक्सर पूछे गए सवाल">09 · AKSAR PUCHHE GAYE SAWAL</span>
+          <h2 class="display-title" data-en="SEEDHE<br/>JAWAB." data-hi="सीधे<br/>जवाब.">SEEDHE<br/>JAWAB.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Simple ₹25 aur Designer ₹28–30 block mein kya farak hai?<span class="faq-plus"></span></summary>
+            <p>Simple series (I-Shape, Checker) ₹25/piece hai jo rozmarra ki gali, sadak aur courtyard ke liye super mazboot hai. Designer series (Cosmic ₹28, 3D Hexagon ₹30, Grass Paver ₹30) sharp decorative shapes aur premium multi-color finish ke saath aati hai.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Meri jagah ke liye kitne paver blocks lagenge?<span class="faq-plus"></span></summary>
+            <p>Upar Calculator mein apni jagah ki Length × Width (feet) daalo — website +10% cutting/wastage jod kar estimate dikha degi. Exact block count shape size ke hisaab se WhatsApp (9204621153) par confirm kar diya jayega.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Delivery kaise hoti hai aur charge kitna lagta hai?<span class="faq-plus"></span></summary>
+            <p>Village Pipra (813201) se direct Tractor/Trolley, Pickup ya Truck dwara delivery hoti hai. Delivery charge doori aur quantity ke hisaab se call/WhatsApp par final bataya jata hai.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Order confirm karne se pehle sample ya asli stock photo milegi?<span class="faq-plus"></span></summary>
+            <p>Haan bilkul! WhatsApp par (9204621153) aap direct factory ke fresh stock ki photos mangwa sakte ho ya Village Pipra plant par aakar sample dekh sakte ho.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-wordmark">ABHI TILE &amp; BLOCKS</span>
+        <p data-en="Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak." data-hi="इंटरलॉकिंग डिज़ाइनर पेवर ब्लॉक — सिंपल ₹25/पीस से डिज़ाइनर ₹30/पीस तक।">Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak.</p>
+        <p class="footer-addr">Village Pipra, Asarganj Area · PIN 813201 · Bihar</p>
+      </div>
+      <div class="footer-contact">
+        <span class="footer-label" data-en="DIRECT WHATSAPP / CALL" data-hi="डायरेक्ट व्हाट्सएप / कॉल">DIRECT WHATSAPP / CALL</span>
+        <a href="https://wa.me/919204621153?text=Namaste%20Abhi%20Tile%20and%20Blocks%2C%20mujhe%20paver%20blocks%20ke%20baare%20mein%20baat%20karni%20hai." target="_blank" rel="noopener" class="footer-phone">+91 92046 21153</a>
+        <small data-en="Village Pipra, 813201 · Retail &amp; Bulk Supply" data-hi="गाँव पिपरा, 813201 · रिटेल व बल्क सप्लाई">Village Pipra, 813201 · Retail &amp; Bulk Supply</small>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> Abhi Tile and Blocks</span>
+      <span>Village Pipra · PIN 813201 · Bihar</span>
+    </div>
+  </footer>
+
+  <!-- NATIVE-APP STYLE MOBILE BOTTOM GLASS DOCK (<=720px only) -->
+  <nav class="mobile-dock" aria-label="Quick mobile navigation">
+    <a href="#shapes" class="dock-item">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>Shapes</span>
+    </a>
+    <a href="#studio3d" class="dock-item">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/></svg>
+      <span>3D</span>
+    </a>
+    <button type="button" class="dock-item" data-open-track>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Track</span>
+    </button>
+    <button type="button" class="dock-item dock-primary" data-open-deliver>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Deliver</span>
+    </button>
+  </nav>
+
+  <!-- SPOTLIGHT SHAPE MODAL (V2 Pedestal Style) -->
+  <div class="modal-backdrop" id="shapeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" id="closeShapeModal" type="button" aria-label="Close modal">✕</button>
+      <div class="modal-visual">
+        <img id="modalImg" src="" alt="" />
+        <div class="modal-view-toggle">
+          <button type="button" class="mview-btn active" data-view="shape" data-en="Block Shape" data-hi="ब्लॉक शेप">Block Shape</button>
+          <button type="button" class="mview-btn" data-view="laid" data-en="Laid Look" data-hi="बिछने के बाद">Laid Look</button>
+        </div>
+      </div>
+      <div class="modal-info">
+        <span class="tier-pill" id="modalTier">SIMPLE</span>
+        <h3 id="modalTitle" class="modal-big-title">I-Shape</h3>
+        <div class="modal-price" id="modalPrice">₹25 / piece</div>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div class="modal-spec-grid" id="modalSpecs"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill btn-pill-accent full" id="modalSelectCalc" data-en="Calculate This Block" data-hi="इसका खर्च निकालें">Calculate This Block</button>
+          <a id="modalWaBtn" class="btn-pill btn-pill-wa full" href="#" target="_blank" rel="noopener">
+            <span class="wa-dot"></span> WhatsApp Par Rate Puchho
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-BLEED ZONE ZOOM VIEWER (V1 + V3 Style) -->
+  <div class="zone-viewer" id="zoneViewer" aria-hidden="true" role="dialog" aria-modal="true">
+    <img id="zoneViewerImg" src="" alt="" class="zone-viewer-img" />
+    <div class="zone-viewer-shade"></div>
+
+    <div class="zone-viewer-top">
+      <div class="hud-chip">
+        <span class="pulse-dot"></span>
+        <span id="zoneViewerKicker">ZONE 01 · MAIN GALI</span>
+      </div>
+      <button type="button" class="btn-pill btn-pill-ghost" id="closeZoneViewer" data-en="✕ Close View" data-hi="✕ बंद करें">✕ Close View</button>
+    </div>
+
+    <div class="zone-viewer-bottom">
+      <div class="zv-info">
+        <h3 id="zoneViewerTitle">Main Gali / Colony Road</h3>
+        <p id="zoneViewerDesc"></p>
+      </div>
+      <div class="zv-pill-bar">
+        <button type="button" class="zv-btn" id="zvBackMap" data-en="← Top View" data-hi="← ऊपर का मैप">← Top View</button>
+        <button type="button" class="zv-btn zv-btn-primary" id="zvCalcBtn">₹25/pc · Calculate</button>
+        <button type="button" class="zv-btn" id="zvNextBtn" data-en="Next Zone →" data-hi="अगला ज़ोन →">Next Zone →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING WHATSAPP FAB -->
+  <a class="wa-fab" href="https://wa.me/919204621153?text=Namaste%20Abhi%20Tile%20and%20Blocks%2C%20mujhe%20paver%20blocks%20ke%20baare%20mein%20jaankari%20chahiye." target="_blank" rel="noopener" aria-label="Chat on WhatsApp 9204621153">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.5 0 .18 5.32.18 11.86c0 2.09.55 4.13 1.59 5.93L.08 24l6.37-1.67a11.83 11.83 0 005.59 1.42h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.39-8.41zM12.05 21.75h-.01a9.84 9.84 0 01-5.02-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.85 9.85 0 01-1.51-5.24c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.8 9.8 0 012.9 6.98c0 5.45-4.43 9.89-9.86 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+    </svg>
+    <span class="wa-fab-text">92046 21153</span>
+  </a>
+
+  <!-- ================= APPLE-GLASS LOGIN MODAL (Demo Auth) ================= -->
+  <div class="glass-overlay" id="loginModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Sign in">
+    <div class="glass-dialog auth-dialog">
+      <div class="glass-orb orb-a" aria-hidden="true"></div>
+      <div class="glass-orb orb-b" aria-hidden="true"></div>
+      <button class="glass-close" id="closeLoginModal" type="button" aria-label="Close">✕</button>
+
+      <!-- Step 1: Main Login Options -->
+      <div id="authStepMain">
+        <div class="auth-head">
+          <span class="tier-pill tier-pill-accent">ABHI ACCOUNT</span>
+          <h3>Welcome Back.</h3>
+          <p>Order track karne, saved estimates dekhne aur fast checkout ke liye sign in karein. Browse bina login ke bhi open hai.</p>
+        </div>
+
+        <div class="auth-phone-box">
+          <label class="calc-label" for="loginPhoneInput">Mobile Number (+91)</label>
+          <div class="phone-input-wrap">
+            <span class="phone-prefix">🇮🇳 +91</span>
+            <input type="tel" id="loginPhoneInput" maxlength="10" placeholder="92046 21153" />
+          </div>
+          <p class="form-err" id="loginError"></p>
+          <button type="button" class="glow-cta full" id="sendOtpBtn">Continue with Mobile OTP →</button>
+        </div>
+
+        <div class="auth-divider"><span>or continue with</span></div>
+
+        <div class="oauth-stack">
+          <button type="button" class="oauth-glass-btn" id="googleLoginBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.5 14.5 2.5 12 2.5A9.5 9.5 0 0 0 2.5 12 9.5 9.5 0 0 0 12 21.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+          <button type="button" class="oauth-glass-btn oauth-apple" id="appleLoginBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M16.36 12.7c.02 2.58 2.26 3.44 2.28 3.45-.02.06-.36 1.22-1.18 2.42-.71 1.04-1.45 2.08-2.61 2.1-1.14.02-1.5-.67-2.8-.67-1.3 0-1.7.65-2.78.69-1.12.04-1.97-1.12-2.69-2.16-1.46-2.11-2.58-5.96-1.08-8.57.74-1.29 2.07-2.11 3.52-2.13 1.1-.02 2.13.74 2.8.74.67 0 1.93-.92 3.25-.78.55.02 2.11.22 3.11 1.68-.08.05-1.85 1.08-1.82 3.23zM14.2 6.84c.6-.72 1-1.73.89-2.74-.86.03-1.91.57-2.52 1.3-.55.64-1.03 1.66-.9 2.65.96.07 1.94-.49 2.53-1.21z"/>
+            </svg>
+            <span>Continue with Apple</span>
+          </button>
+        </div>
+
+        <p class="auth-demo-note">Preview Mode: Real OTP/OAuth chalu karne ke liye free Firebase Auth ya Supabase Auth connect hoga.</p>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP -->
+      <div id="authStepOtp" class="hidden">
+        <button type="button" class="btn-text" id="backToAuthMain">← Change Number</button>
+        <div class="auth-head" style="margin-top:14px">
+          <h3>Enter OTP.</h3>
+          <p>Sent to <strong id="otpSentPhone">+91 9204621153</strong></p>
+        </div>
+        <div class="otp-row">
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+        </div>
+        <p class="form-err" id="otpError"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <small style="color:var(--text-muted)">Demo OTP: <strong>123456</strong></small>
+          <button type="button" class="btn-text" id="fillDemoOtpBtn">Auto-fill 123456</button>
+        </div>
+        <button type="button" class="glow-cta full" id="verifyOtpBtn">Verify &amp; Sign In</button>
+      </div>
+
+      <!-- Step 3: Signed-In Profile & Recent Orders -->
+      <div id="authStepProfile" class="hidden">
+        <div class="prof-header">
+          <div class="prof-avatar" id="profAvatar">A</div>
+          <div>
+            <h3 id="profName">Abhi Buyer</h3>
+            <small id="profMeta">+91 9204621153</small>
+          </div>
+        </div>
+        <div class="prof-orders-wrap">
+          <span class="calc-label">Recent Orders</span>
+          <div id="profOrdersList" class="prof-orders-list"></div>
+        </div>
+        <button type="button" class="glass-btn full" id="logoutBtn" style="margin-top:14px">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELIVER NOW / SCHEDULE CHECKOUT DRAWER ================= -->
+  <div class="glass-overlay" id="deliverDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Deliver Now Checkout">
+    <div class="glass-drawer">
+      <div class="drawer-head">
+        <div>
+          <span class="tier-pill tier-pill-accent">FAST DISPATCH</span>
+          <h3>Deliver Now / Book Order</h3>
+        </div>
+        <button class="glass-close static" id="closeDeliverDrawer" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="slot-hold-bar">
+        <span class="live-dot-sm"></span>
+        <span>Priority trolley slot held for <strong id="slotHoldTimer">09:59</strong> — complete booking to reserve.</span>
+      </div>
+
+      <div class="del-summary-mini">
+        <img id="delPreviewImg" src="assets/images/shape-ishape.jpg" alt="Selected paver block" />
+        <div>
+          <strong id="delShapeName">I-Shape Paver</strong>
+          <small id="delQtyRate">500 pcs × ₹25</small>
+          <small id="delColor" style="color:var(--accent-bright)">Red + Grey</small>
+        </div>
+        <div class="del-mini-total" id="delTotal">₹12,500</div>
+      </div>
+
+      <form id="placeOrderForm" class="del-form">
+        <div>
+          <span class="calc-label">Delivery Speed</span>
+          <div class="del-speed-grid">
+            <button type="button" class="del-speed-card active" data-speed="express">
+              <strong class="ic-row">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Deliver Now
+              </strong>
+              <small>Same-day / Express dispatch</small>
+            </button>
+            <button type="button" class="del-speed-card" data-speed="schedule">
+              <strong class="ic-row">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Schedule Slot
+              </strong>
+              <small>Choose date &amp; time window</small>
+            </button>
+          </div>
+          <div id="scheduleFields" class="two-col hidden" style="margin-top:10px">
+            <input type="date" id="delDate" class="text-field" />
+            <select id="delSlot" class="text-field">
+              <option>Morning (8 – 11 AM)</option>
+              <option>Afternoon (12 – 3 PM)</option>
+              <option>Evening (4 – 7 PM)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label class="calc-label" for="delName">Aapka Naam</label>
+            <input type="text" id="delName" class="text-field" placeholder="Rajesh Kumar" />
+          </div>
+          <div>
+            <label class="calc-label" for="delPhone">Mobile Number *</label>
+            <input type="tel" id="delPhone" class="text-field" maxlength="10" placeholder="98765 43210" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label class="calc-label" for="delAddress">Site / Gali Address *</label>
+            <input type="text" id="delAddress" class="text-field" placeholder="Landmark, colony, road" />
+          </div>
+          <div>
+            <label class="calc-label" for="delPincode">Pincode</label>
+            <input type="text" id="delPincode" class="text-field" maxlength="6" placeholder="813201" />
+          </div>
+        </div>
+
+        <div>
+          <span class="calc-label">Site Vehicle Access</span>
+          <div class="chip-grid">
+            <button type="button" class="access-chip active" data-access="Tractor / Pickup">Tractor / Pickup</button>
+            <button type="button" class="access-chip" data-access="10-Wheel Truck">10-Wheel Truck</button>
+            <button type="button" class="access-chip" data-access="Narrow Gali (Unloading Help)">Narrow Gali + Labour</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="calc-label">Payment Preference</span>
+          <div class="chip-grid">
+            <button type="button" class="pay-chip active" data-pay="COD / UPI on Unloading">COD / UPI on Unloading</button>
+            <button type="button" class="pay-chip" data-pay="20% Advance + Balance on Unloading">20% Advance Booking</button>
+          </div>
+        </div>
+
+        <p class="form-err" id="delError"></p>
+        <button type="submit" class="glow-cta full btn-lg">Confirm Order &amp; Track Live →</button>
+        <small class="drawer-note">Order ID banega + turant Zomato/Uber-style Live Tracker khulega + WhatsApp 9204621153 par bhejne ka option milega.</small>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= REAL DARK-MAP LIVE ORDER TRACKING ================= -->
+  <div class="glass-overlay track-overlay" id="trackModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Live Order Tracking">
+    <div class="tracker-shell">
+      <!-- Left: Real Interactive Leaflet Dark Matter Street Map -->
+      <div class="tracker-map-pane">
+        <div class="trk-map-top">
+          <div class="hud-chip trk-id-chip">
+            <span class="live-dot-sm"></span>
+            <strong id="trkId">#ATB-1042</strong>
+            <span style="color:var(--text-muted)">· Live</span>
+          </div>
+          <select id="trackOrderSelect" class="trk-order-select" aria-label="Select order"></select>
+        </div>
+
+        <div id="liveLeafletMap" class="live-leaflet-map" aria-label="Interactive dark street route map"></div>
+
+        <div class="trk-map-bottom">
+          <span class="mini-note">Drag / zoom real dark map · Sample route (plant GPS easily editable)</span>
+          <div class="trk-map-btns">
+            <button type="button" class="glass-btn" id="recenterMapBtn" title="Fit route">Fit Route</button>
+            <button type="button" class="glow-cta btn-sm" id="simGpsBtn">
+              <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Simulate Live GPS</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Scrollable Glass Status & Owner Panel -->
+      <div class="tracker-side-pane" id="trackerSidePane">
+        <div class="trk-side-head">
+          <div class="trk-tabs">
+            <button type="button" class="trk-tab active" data-mode="customer">Customer</button>
+            <button type="button" class="trk-tab" data-mode="owner">Owner / Driver</button>
+          </div>
+          <button class="glass-close static" id="closeTrackModal" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div class="trk-scroll-body">
+          <div id="trkCustomerPane" class="trk-pane">
+            <div id="trkJustPlaced" class="trk-success-banner hidden">
+              Order placed. Live tracking active — confirm details on WhatsApp.
+            </div>
+
+            <div class="trk-eta-card">
+              <div class="trk-eta-top">
+                <span class="trk-badge" id="trkStatusBadge">Out for Delivery</span>
+                <span class="trk-dist" id="trkDistLabel">2.4 km away</span>
+              </div>
+              <div class="trk-eta-big" id="trkEtaBig">14 min</div>
+              <p class="trk-eta-sub" id="trkEtaSub">Deliver Now · Main Chowk</p>
+              <div class="trk-progress-bar"><div id="trkBarFill"></div></div>
+            </div>
+
+            <div class="trk-timeline" id="trkTimeline"></div>
+
+            <div class="trk-driver-card">
+              <div class="driver-avatar">RY</div>
+              <div class="driver-info">
+                <strong id="trkDriverName">Ramesh Yadav</strong>
+                <small id="trkVehicle">Tractor Trolley · JH-01-4821</small>
+              </div>
+              <div class="driver-actions">
+                <a href="tel:+919204621153" class="glass-icon-btn" title="Call Driver" aria-label="Call">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </a>
+                <a id="trkDriverWa" href="https://wa.me/919204621153" target="_blank" rel="noopener" class="glass-icon-btn wa" title="WhatsApp" aria-label="WhatsApp">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="trk-order-box">
+              <div><span id="trkItemLine">3D Hexagon (3-Color Mix)</span><strong id="trkAmountLine">600 pcs · ₹18,000</strong></div>
+            </div>
+
+            <a id="trkWaSendBtn" class="btn-pill btn-pill-wa full" href="https://wa.me/919204621153" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.5 0 .18 5.32.18 11.86c0 2.09.55 4.13 1.59 5.93L.08 24l6.37-1.67a11.83 11.83 0 005.59 1.42h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.39-8.41zM12.05 21.75h-.01a9.84 9.84 0 01-5.02-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.85 9.85 0 01-1.51-5.24c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.8 9.8 0 012.9 6.98c0 5.45-4.43 9.89-9.86 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+              <span>Send Order Details to WhatsApp</span>
+            </a>
+          </div>
+
+          <!-- Owner / Driver Live Control Panel -->
+          <div id="trkOwnerPane" class="trk-pane hidden">
+            <p class="owner-intro">Ye preview hai ki aap (Owner) aur aapka Driver ek click mein customer ka live status &amp; GPS kaise update karoge.</p>
+            <span class="calc-label">Update Order Stage (1-Click)</span>
+            <div class="owner-stage-grid">
+              <button type="button" class="owner-stage-btn" data-stage="0">1. Confirmed</button>
+              <button type="button" class="owner-stage-btn" data-stage="1">2. Loading</button>
+              <button type="button" class="owner-stage-btn" data-stage="2">3. Out for Delivery</button>
+              <button type="button" class="owner-stage-btn" data-stage="3">4. Delivered</button>
+            </div>
+            <div class="driver-gps-box">
+              <span class="calc-label">Driver Live Phone GPS</span>
+              <p>Jab driver factory se nikle, apne phone browser mein link khol kar GPS on karega — alag app ki zaroorat nahi.</p>
+              <button type="button" class="glow-cta full" id="driverRealGpsBtn">Share My Phone GPS (Test)</button>
+              <small id="driverGpsOut" class="gps-out"></small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/lib/leaflet.js"></script>
+  <script src="app.js?v=4"></script>
+  <script src="laying3d.js?v=4"></script>
+  <script src="marketplace.js?v=4"></script>
+  <script src="motion.js?v=4"></script>
+</body>
+</html>
