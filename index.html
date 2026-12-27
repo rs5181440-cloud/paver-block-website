@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0B0D10" />
-  <title>Abhi Tile and Blocks | Designer Paver Blocks ₹25–₹30/pc — Pipra, Asarganj (813201), Bihar</title>
-  <meta name="description" content="Abhi Tile and Blocks (Village Pipra, Asarganj, PIN 813201, Bihar): Heavy-duty interlocking paver blocks — I-Shape & Zig-Zag ₹25/pc, Cosmic ₹28/pc, Hexagon, 3D Hex Cube & Grass Paver ₹30/pc. Fast delivery & instant cost calculator. WhatsApp: 9204621153." />
-  <meta name="keywords" content="paver block Bihar, paver block 813201, Abhi Tile and Blocks, paver block Pipra Asarganj, interlocking paver blocks Munger Bhagalpur, I-Shape paver block price, Zig-Zag paver block, Cosmic paver block, Hexagon paver block, 3D Hex Cube paver block, Grass Paver Bihar, driveway blocks 25 rs 30 rs" />
-  <meta name="author" content="Abhi Tile and Blocks" />
+  <meta name="theme-color" content="#FAF6EE" />
+  <title>ABHI TILE &amp; BLOCKS | Interlocking Paver Blocks ₹25–₹30/pc — Pipra, Sultanganj, Bhagalpur (813201)</title>
+  <meta name="description" content="ABHI TILE & BLOCKS (Village Pipra, Post Karharia, P.S. Bath, Sultanganj, Bhagalpur, Bihar - 813201): Plant Opening Offer — Pehle 15 Bookings par ₹500 ki seedhi chhoot + 10% Free Extra Blocks (500 par 50 FREE)! Interlocking paver blocks ₹25–₹30/pc. Phone/WhatsApp: 9204621153." />
+  <meta name="keywords" content="paver block Bihar, paver block 813201, ABHI TILE AND BLOCKS, paver block Pipra Karharia Sultanganj Bhagalpur, interlocking paver blocks Bath, I-Shape paver block price, Zig-Zag paver block, Cosmic paver block, Hexagon paver block, 3D Hex Cube paver block, Grass Paver Bihar" />
+  <meta name="author" content="ABHI TILE & BLOCKS" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="geo.region" content="IN-BR" />
-  <meta name="geo.placename" content="Village Pipra, Asarganj, Bihar 813201" />
+  <meta name="geo.placename" content="Village Pipra, Post Karharia, P.S. Bath, Sultanganj, Bhagalpur, Bihar 813201" />
   <meta name="geo.position" content="25.1471;86.6887" />
   <meta name="ICBM" content="25.1471, 86.6887" />
   <link rel="canonical" href="https://abhi-tile-and-blocks.vercel.app/" />
@@ -43,8 +43,8 @@
         "priceRange": "₹25 - ₹30 / piece",
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "Village Pipra, Asarganj Area",
-          "addressLocality": "Asarganj",
+          "streetAddress": "Village Pipra, Post Karharia, P.S. Bath",
+          "addressLocality": "Sultanganj, Bhagalpur",
           "addressRegion": "Bihar",
           "postalCode": "813201",
           "addressCountry": "IN"
@@ -55,10 +55,10 @@
           "longitude": 86.6887
         },
         "areaServed": [
-          { "@type": "Place", "name": "Village Pipra, Bihar 813201" },
-          { "@type": "Place", "name": "Asarganj, Bihar 813201" },
-          { "@type": "AdministrativeArea", "name": "Munger District, Bihar" },
-          { "@type": "AdministrativeArea", "name": "Bhagalpur District, Bihar" }
+          { "@type": "Place", "name": "Village Pipra, Post Karharia, Bihar 813201" },
+          { "@type": "Place", "name": "P.S. Bath, Sultanganj, Bihar" },
+          { "@type": "AdministrativeArea", "name": "Bhagalpur District, Bihar" },
+          { "@type": "AdministrativeArea", "name": "Munger District, Bihar" }
         ],
         "sameAs": [
           "https://wa.me/919204621153"
@@ -197,6 +197,7 @@
   <link rel="stylesheet" href="assets/lib/leaflet.css" />
   <link rel="stylesheet" href="styles.css?v=6" />
   <link rel="stylesheet" href="motion.css?v=4" />
+  <link rel="stylesheet" href="theme-cream.css?v=1" />
 </head>
 <body>
   <!-- Subtle Matte Architectural Grain Overlay -->
@@ -205,52 +206,62 @@
   <!-- Top Scroll Progress Glow Hairline -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Ambient Top Orange Horizon Aura -->
+  <!-- Ambient Top Aura -->
   <div class="ambient-orange-aura" aria-hidden="true"></div>
-  <!-- Top Floating Navigation -->
-  <header class="site-nav" id="siteNav">
-    <a href="#top" class="brand" aria-label="Abhi Tile and Blocks Home">
-      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <path d="M18 2L32 10V26L18 34L4 26V10L18 2Z" stroke="#ECEAE4" stroke-width="2" fill="#13151A"/>
-        <path d="M18 6L28 11.77L18 17.54L8 11.77L18 6Z" fill="#D9683A"/>
-        <path d="M8 13.5L17 18.7V29L8 23.8V13.5Z" fill="#5A5F6B"/>
-        <path d="M28 13.5L19 18.7V29L28 23.8V13.5Z" fill="#ECEAE4" fill-opacity="0.88"/>
-      </svg>
-      <div class="brand-text">
-        <span class="brand-name">ABHI TILE &amp; BLOCKS</span>
-        <span class="brand-sub" data-en="Paver Block Studio" data-hi="पेवर ब्लॉक स्टूडियो">Paver Block Studio</span>
+
+  <!-- Top Fixed Chrome: Announcement Bar + Floating Navigation -->
+  <div class="top-chrome" id="topChrome">
+    <div class="offer-strip" role="banner">
+      <div class="offer-strip-inner">
+        <span>🎉 <strong>PLANT OPENING OFFER:</strong> Sirf Pehle 15 Bookings Par <strong>₹500 Ki Seedhi Chhoot*</strong> + VIP Cashback Card! <em>(*Min. 500 Blocks)</em></span>
+        <a href="#calculator" class="offer-strip-cta">Offer Lock Karein →</a>
       </div>
-    </a>
-
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#transform" data-en="Transform" data-hi="बदलाव">Transform</a>
-      <a href="#studio3d" data-en="3D Studio" data-hi="3D स्टूडियो">3D Studio</a>
-      <a href="#shapes" data-en="Shapes" data-hi="शेप">Shapes</a>
-      <a href="#looks" data-en="Laid Looks" data-hi="डिज़ाइन लुक">Laid Looks</a>
-      <a href="#calculator" data-en="Calculator" data-hi="कैलकुलेटर">Calculator</a>
-    </nav>
-
-    <div class="nav-actions">
-      <button class="lang-toggle" id="langToggle" type="button" title="Switch language">
-        <span class="lang-pill active" data-lang="en">Hinglish</span>
-        <span class="lang-pill" data-lang="hi">हिंदी</span>
-      </button>
-      <button class="glass-btn nav-track-btn" data-open-track type="button">
-        <span class="live-dot-sm"></span>
-        <span data-en="Track" data-hi="ट्रैक">Track</span>
-      </button>
-      <button class="glass-btn nav-auth-btn" id="authNavBtn" type="button">
-        <span class="nav-auth-lbl" data-en="Sign In" data-hi="लॉगिन">Sign In</span>
-      </button>
-      <button class="glow-cta nav-deliver-btn" data-open-deliver type="button">
-        <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Deliver Now</span>
-      </button>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">
-        <span></span><span></span>
-      </button>
     </div>
-  </header>
+
+    <header class="site-nav" id="siteNav">
+      <a href="#top" class="brand" aria-label="ABHI TILE & BLOCKS Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 2L32 10V26L18 34L4 26V10L18 2Z" stroke="#FAF6EE" stroke-width="2" fill="#162B49"/>
+          <path d="M18 6L28 11.77L18 17.54L8 11.77L18 6Z" fill="#C86446"/>
+          <path d="M8 13.5L17 18.7V29L8 23.8V13.5Z" fill="#35517A"/>
+          <path d="M28 13.5L19 18.7V29L28 23.8V13.5Z" fill="#FAF6EE" fill-opacity="0.92"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">ABHI TILE &amp; BLOCKS</span>
+          <span class="brand-sub" data-en="Paver Block Studio" data-hi="पेवर ब्लॉक स्टूडियो">Paver Block Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#comparison" data-en="Before / After" data-hi="पहले / बाद में">Before / After</a>
+        <a href="#studio3d" data-en="3D Studio" data-hi="3D स्टूडियो">3D Studio</a>
+        <a href="#shapes" data-en="Shapes" data-hi="शेप">Shapes</a>
+        <a href="#looks" data-en="Laid Looks" data-hi="डिज़ाइन लुक">Laid Looks</a>
+        <a href="#calculator" data-en="Offer Calculator" data-hi="कैलकुलेटर">Offer Calculator</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-toggle" id="langToggle" type="button" title="Switch language">
+          <span class="lang-pill active" data-lang="en">Hinglish</span>
+          <span class="lang-pill" data-lang="hi">हिंदी</span>
+        </button>
+        <button class="glass-btn nav-track-btn" data-open-track type="button">
+          <span class="live-dot-sm"></span>
+          <span data-en="Track" data-hi="ट्रैक">Track</span>
+        </button>
+        <button class="glass-btn nav-auth-btn" id="authNavBtn" type="button">
+          <span class="nav-auth-lbl" data-en="Sign In" data-hi="लॉगिन">Sign In</span>
+        </button>
+        <button class="glow-cta nav-deliver-btn" data-open-deliver type="button">
+          <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Deliver Now</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+  </div>
 
   <!-- Mobile Drawer Menu -->
   <div class="mobile-menu" id="mobileMenu">
@@ -260,7 +271,7 @@
     <a href="#explorer" data-en="Site Explorer" data-hi="साइट एक्सप्लोरर">Site Explorer</a>
     <a href="#looks" data-en="Laid Designs" data-hi="बिछाने के बाद लुक">Laid Designs</a>
     <a href="#pricing" data-en="Rates (₹25 – ₹30)" data-hi="रेट (₹25 – ₹30)">Rates (₹25 – ₹30)</a>
-    <a href="#location" data-en="Plant Location (813201)" data-hi="प्लांट का पता (813201)">Plant Location (813201)</a>
+    <a href="#location" data-en="Plant Location (Sultanganj)" data-hi="प्लांट का पता (सुल्तानगंज)">Plant Location (Sultanganj)</a>
     <a href="#calculator" data-en="Cost Calculator" data-hi="खर्च कैलकुलेटर">Cost Calculator</a>
     <button type="button" class="glass-btn full" id="mobileLangToggle">Switch Language: Hinglish / हिंदी</button>
     <button type="button" class="glow-cta full" data-open-deliver>
@@ -292,8 +303,16 @@
         </div>
         <div class="hud-chip hud-chip-muted">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span data-en="Village Pipra · PIN 813201 · Bihar" data-hi="गाँव पिपरा · पिन 813201 · बिहार">Village Pipra · PIN 813201 · Bihar</span>
+          <span data-en="Pipra, Karharia, Sultanganj · 813201" data-hi="पिपरा, करहरिया, सुल्तानगंज · 813201">Pipra, Karharia, Sultanganj · 813201</span>
         </div>
+      </div>
+
+      <div class="hero-offer-badge" role="note" aria-label="Limited Opening Bonus">
+        <div class="hero-offer-badge-left">
+          <span class="offer-tag-pill">⚡ First 2 Customers Bonus</span>
+          <span><strong>500 Blocks</strong> par <em>50 Blocks FREE</em> &amp; <strong>1,500 Blocks</strong> par <em>150 Blocks BILKUL FREE!</em></span>
+        </div>
+        <a href="#calculator" class="hero-offer-link">Free Blocks Calculate Karein →</a>
       </div>
 
       <div class="compare-stage" id="compareStage" aria-label="Before and after paver block street transformation slider">
@@ -395,22 +414,72 @@
     <!-- LUXURY EDITORIAL MARQUEE STRIP -->
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
-        <span>INTERLOCKING PAVER BLOCKS</span><i></i>
+        <span>PLANT OPENING OFFER: ₹500 OFF</span><i></i>
+        <span>500 PAR 50 BLOCKS FREE</span><i></i>
+        <span>1,500 PAR 150 BLOCKS FREE</span><i></i>
         <span>SIMPLE ₹25 / PC</span><i></i>
         <span>DESIGNER ₹28–30 / PC</span><i></i>
-        <span>VILLAGE PIPRA · 813201</span><i></i>
-        <span>BIHAR DIRECT SUPPLY</span><i></i>
-        <span>LIVE ORDER TRACKING</span><i></i>
+        <span>PIPRA · SULTANGANJ · 813201</span><i></i>
         <span>WHATSAPP 92046 21153</span><i></i>
-        <span>INTERLOCKING PAVER BLOCKS</span><i></i>
+        <span>PLANT OPENING OFFER: ₹500 OFF</span><i></i>
+        <span>500 PAR 50 BLOCKS FREE</span><i></i>
+        <span>1,500 PAR 150 BLOCKS FREE</span><i></i>
         <span>SIMPLE ₹25 / PC</span><i></i>
         <span>DESIGNER ₹28–30 / PC</span><i></i>
-        <span>VILLAGE PIPRA · 813201</span><i></i>
-        <span>BIHAR DIRECT SUPPLY</span><i></i>
-        <span>LIVE ORDER TRACKING</span><i></i>
+        <span>PIPRA · SULTANGANJ · 813201</span><i></i>
         <span>WHATSAPP 92046 21153</span><i></i>
       </div>
     </div>
+
+    <!-- SIDE-BY-SIDE BEFORE VS. AFTER COMPARISON SECTION -->
+    <section class="section ba-section" id="comparison">
+      <div class="section-head container">
+        <div>
+          <span class="eyebrow" data-en="BEFORE VS. AFTER COMPARISON" data-hi="पहले और बाद की तुलना">BEFORE VS. AFTER COMPARISON</span>
+          <h2 class="display-title" data-en="PURANI DHALAI YA<br/>ABHI BLOCKS?" data-hi="पुरानी ढलाई या<br/>अभि ब्लॉक्स?">PURANI DHALAI YA<br/>ABHI BLOCKS?</h2>
+          <p class="section-sub" data-en="Sidhi tulna dekhein — kyun gaon aur shehar ke parivar kachche raste aur dhalai chhodkar interlocking paver blocks lagwa rahe hain." data-hi="सीधी तुलना देखें — क्यों परिवार कच्चे रास्ते और ढलाई छोड़कर इंटरलॉकिंग पेवर ब्लॉक लगवा रहे हैं।">Sidhi tulna dekhein — kyun gaon aur shehar ke parivar kachche raste aur dhalai chhodkar interlocking paver blocks lagwa rahe hain.</p>
+        </div>
+      </div>
+
+      <div class="ba-grid container">
+        <article class="ba-card ba-card-before">
+          <div class="ba-media">
+            <img src="assets/images/hero-before-mud.jpg" alt="Kachcha Rasta aur purani tooti dhalai — keechad aur paani jamna" loading="lazy" decoding="async" />
+            <span class="ba-pill">Before · Purana Tareeka</span>
+          </div>
+          <div class="ba-body">
+            <h3>Kachcha Rasta / Purani Dhalai</h3>
+            <p class="ba-sub">Keechad, Daraarein, Paani Jamna</p>
+            <ul class="ba-list">
+              <li><span class="ba-ico" aria-hidden="true">✕</span><span>Barsaat mein keechad, gaddhe aur phislan ka dar</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✕</span><span>Dhoop aur bhari gaadi se jaldi daraarein pad jaana</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✕</span><span>Paani jamna — ghar ke bahar badboo aur machchhar</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✕</span><span>Pipe ya wire ke liye poora farsh todna padta hai</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="ba-card ba-card-after">
+          <div class="ba-media">
+            <img src="assets/images/hero-after-paved.jpg" alt="ABHI TILE & BLOCKS interlocking paver blocks installed clean road" loading="lazy" decoding="async" />
+            <span class="ba-pill ba-pill-after">After · Recommended</span>
+          </div>
+          <div class="ba-body">
+            <h3>ABHI TILE &amp; BLOCKS</h3>
+            <p class="ba-sub">100% Mazboot, 1 Din Mein Taiyaar, Pipe ke liye todna nahi</p>
+            <ul class="ba-list">
+              <li><span class="ba-ico" aria-hidden="true">✓</span><span><strong>100% Mazboot</strong> interlocking concrete grip</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✓</span><span><strong>1 Din Mein Taiyaar</strong> — lagte hi chalne &amp; parking layak</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✓</span><span><strong>Pipe ke liye todna nahi</strong> — block nikalo aur wapas laga do</span></li>
+              <li><span class="ba-ico" aria-hidden="true">✓</span><span><strong>Zero Keechad</strong> — baarish mein bhi saaf aur luxury look</span></li>
+            </ul>
+            <div class="ba-cta-wrap">
+              <a href="#calculator" class="glow-cta full">₹500 Chhoot + 10% Free Blocks Calculate Karein →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
 
     <!-- SCROLL SCENE: blocks assemble into the finished driveway (motion.js) -->
     <section class="lay-scene" id="layScene">
@@ -700,14 +769,14 @@
 
       <div class="rate-lock-banner container">
         <div class="rl-left">
-          <span class="tier-pill tier-pill-accent">LIMITED RATE LOCK</span>
-          <h3>Aaj ka rate 15 din tak lock karein</h3>
-          <p>Cement aur freight badhne se pehle sirf 20% advance booking par <strong>₹25 simple</strong> / <strong>₹28–30 designer</strong> rate fix rakhein.</p>
+          <span class="tier-pill tier-pill-accent">🎉 PLANT OPENING OFFER</span>
+          <h3>Pehle 15 Bookings Par ₹500 Ki Seedhi Chhoot + 10% Free Blocks!</h3>
+          <p><strong>500+ Blocks</strong> book karne par <strong>₹500 instant discount</strong> + VIP Cashback Card, aur limited first-2-customer bonus mein <strong>500 par 50 Blocks &amp; 1,500 par 150 Blocks BILKUL FREE!</strong></p>
         </div>
-        <button type="button" class="glow-cta" data-open-deliver>
+        <a href="#calculator" class="glow-cta">
           <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Lock Today's Rate</span>
-        </button>
+          <span>Claim Opening Offer</span>
+        </a>
       </div>
 
       <div class="pricing-grid container">
@@ -778,15 +847,15 @@
             <div id="modePiecesPanel" class="mode-panel">
               <div class="qty-row">
                 <button type="button" class="qty-step" id="qtyMinus">−</button>
-                <input type="number" id="piecesInput" min="10" max="50000" step="10" value="500" aria-label="Number of paver blocks" />
+                <input type="number" id="piecesInput" min="500" max="50000" step="50" value="500" aria-label="Number of paver blocks" />
                 <button type="button" class="qty-step" id="qtyPlus">+</button>
               </div>
-              <input type="range" id="piecesRange" min="50" max="5000" step="50" value="500" class="styled-range" aria-label="Paver block quantity slider" />
+              <input type="range" id="piecesRange" min="500" max="5000" step="50" value="500" class="styled-range" aria-label="Paver block quantity slider" />
               <div class="quick-qty">
-                <button type="button" data-qty="200">200 pcs</button>
-                <button type="button" data-qty="500">500 pcs</button>
-                <button type="button" data-qty="1000">1,000 pcs</button>
-                <button type="button" data-qty="2500">2,500 pcs</button>
+                <button type="button" data-qty="500">500 pcs (+50 FREE)</button>
+                <button type="button" data-qty="1000">1,000 pcs (+100 FREE)</button>
+                <button type="button" data-qty="1500">1,500 pcs (+150 FREE)</button>
+                <button type="button" data-qty="2500">2,500 pcs (+250 FREE)</button>
               </div>
             </div>
 
@@ -812,6 +881,11 @@
               </label>
               <p class="area-hint" id="areaHint">450 sq.ft. area · approx estimate (final count block size ke hisaab se WhatsApp par confirm hoga)</p>
             </div>
+
+            <div class="free-bonus-bar" id="freeBonusBar">
+              <span id="freeBonusText">🎁 500 Blocks par <strong>50 Extra Blocks BILKUL FREE!</strong> (Total 550 pcs)</span>
+              <span class="free-bonus-pill" id="freeBonusPill">+10% FREE</span>
+            </div>
           </div>
 
           <div class="calc-group">
@@ -830,20 +904,45 @@
                 <span>Only Grey</span>
               </button>
               <button type="button" class="color-chip" data-color="Custom / Discuss on WhatsApp">
-                <span class="chip-dots"><i style="background:#D9683A"></i></span>
+                <span class="chip-dots"><i style="background:#C86446"></i></span>
                 <span>Custom</span>
               </button>
             </div>
           </div>
 
-          <div class="calc-group two-col">
-            <div>
-              <label class="calc-label" for="custName" data-en="Aapka Naam (Optional)" data-hi="आपका नाम (वैकल्पिक)">Aapka Naam (Optional)</label>
-              <input type="text" id="custName" class="text-field" placeholder="e.g. Rajesh Kumar" />
+          <div class="calc-group">
+            <label class="calc-label" data-en="4. Opening Offer &amp; VIP Referral Code" data-hi="4. ओपनिंग ऑफर और VIP रेफरल कोड">4. Opening Offer &amp; VIP Referral Code</label>
+            <div class="offer-panel">
+              <label class="offer-check-row" for="first15OfferCheck">
+                <input type="checkbox" id="first15OfferCheck" checked />
+                <span>
+                  First 15 Booking Offer — Instant ₹500 Chhoot + VIP Cashback Card
+                  <small>Sirf 500+ blocks booking par lagu hota hai (ek order par ₹500 ki seedhi chhoot).</small>
+                </span>
+              </label>
+              <div class="referral-row">
+                <label class="mini-lbl" for="referralCode">Have a VIP Referral Code? (e.g., PIPRA101)</label>
+                <input type="text" id="referralCode" class="text-field" maxlength="24" placeholder="e.g., PIPRA101" autocomplete="off" />
+              </div>
+              <p class="offer-status-hint" id="offerStatusHint">✅ ₹500 Instant Discount applied! (+50 FREE Bonus Blocks)</p>
             </div>
-            <div>
-              <label class="calc-label" for="custLocation" data-en="Gali / Area / Village" data-hi="गली / एरिया / गाँव">Gali / Area / Village</label>
-              <input type="text" id="custLocation" class="text-field" placeholder="City, area or pincode" />
+          </div>
+
+          <div class="calc-group">
+            <label class="calc-label" data-en="5. Aapki Booking Details" data-hi="5. आपकी बुकिंग डिटेल्स">5. Aapki Booking Details</label>
+            <div class="two-col">
+              <div>
+                <span class="mini-lbl" data-en="Full Name" data-hi="पूरा नाम">Full Name</span>
+                <input type="text" id="custName" class="text-field" placeholder="e.g. Rajesh Kumar" autocomplete="name" />
+              </div>
+              <div>
+                <span class="mini-lbl" data-en="Mobile Number" data-hi="मोबाइल नंबर">Mobile Number</span>
+                <input type="tel" id="custPhone" class="text-field" maxlength="10" inputmode="numeric" placeholder="e.g. 9876543210" autocomplete="tel" />
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <span class="mini-lbl" data-en="Village / Address" data-hi="गाँव / पता">Village / Address</span>
+              <input type="text" id="custLocation" class="text-field" placeholder="e.g. Village Pipra, Karharia, Sultanganj" />
             </div>
           </div>
         </div>
@@ -862,36 +961,48 @@
 
             <div class="sum-rows">
               <div class="sum-row">
-                <span data-en="Quantity" data-hi="मात्रा (पीस)">Quantity</span>
+                <span data-en="Quantity (Paid)" data-hi="मात्रा (पीस)">Quantity (Paid)</span>
                 <strong id="sumQty">500 pcs</strong>
+              </div>
+              <div class="sum-row sum-row-free" id="sumFreeRow">
+                <span>Free Extra Blocks (10%)</span>
+                <strong id="sumFree">+50 pcs FREE</strong>
+              </div>
+              <div class="sum-row">
+                <span>Total Blocks Milega</span>
+                <strong id="sumDelivered">550 pcs</strong>
               </div>
               <div class="sum-row">
                 <span data-en="Color Mix" data-hi="कलर मिक्स">Color Mix</span>
                 <strong id="sumColor">Red + Grey</strong>
               </div>
-              <div class="sum-row">
-                <span data-en="Rate / piece" data-hi="रेट / पीस">Rate / piece</span>
-                <strong id="sumUnitRate">₹25</strong>
+              <div class="sum-row sum-row-orig" id="sumSubtotalRow">
+                <span>Subtotal</span>
+                <strong id="sumSubtotal">₹12,500</strong>
+              </div>
+              <div class="sum-row sum-row-discount" id="sumDiscountRow">
+                <span id="sumDiscountLabel">Opening Offer Chhoot</span>
+                <strong id="sumDiscount">−₹500</strong>
               </div>
               <div class="sum-row total-row">
                 <span data-en="Estimated Total" data-hi="अनुमानित कुल">Estimated Total</span>
-                <strong id="sumTotal">₹12,500</strong>
+                <strong id="sumTotal">₹12,000</strong>
               </div>
             </div>
 
-            <div class="bulk-nudge" id="bulkNudge">1,000+ pcs book karne par priority trolley slot aur bulk rate discount — WhatsApp par confirm karein.</div>
+            <div class="bulk-nudge" id="bulkNudge">1,500 pcs par 150 Blocks BILKUL FREE + priority trolley slot — WhatsApp par confirm karein.</div>
 
             <p class="sum-disclaimer" data-en="Delivery &amp; laying charge alag se location par depend karega." data-hi="डिलीवरी और लेइंग चार्ज लोकेशन के अनुसार अलग होगा।">Delivery &amp; laying charge alag se location par depend karega.</p>
 
-            <button type="button" class="glow-cta full btn-lg" data-open-deliver>
+            <a id="waOrderBtn" class="btn-pill btn-pill-wa full wa-primary-lock" href="https://wa.me/919204621153" target="_blank" rel="noopener">
+              <span class="wa-dot"></span>
+              <span data-en="WhatsApp Par Offer Lock Karein" data-hi="व्हाट्सएप पर ऑफर लॉक करें">WhatsApp Par Offer Lock Karein</span>
+            </a>
+
+            <button type="button" class="glow-cta full btn-lg" style="margin-top:10px" data-open-deliver>
               <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span data-en="Deliver Now / Book Order" data-hi="अभी डिलीवर करें / बुक करें">Deliver Now / Book Order</span>
             </button>
-
-            <a id="waOrderBtn" class="btn-pill btn-pill-wa full" style="margin-top:10px" href="https://wa.me/919204621153" target="_blank" rel="noopener">
-              <span class="wa-dot"></span>
-              <span data-en="Send Estimate on WhatsApp" data-hi="व्हाट्सएप पर ऑर्डर भेजें">Send Estimate on WhatsApp</span>
-            </a>
 
             <div class="rl-inline-wrap">
               <button type="button" class="glass-btn full" id="rateLockToggleBtn">Lock Today's Rate / Save Estimate</button>
@@ -947,7 +1058,7 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
           </div>
           <h3 data-en="Live Track &amp; Dispatch" data-hi="लाइव ट्रैक और डिलीवरी">Live Track &amp; Dispatch</h3>
-          <p data-en="Village Pipra (813201) se tractor/trolley seedha aapki gali tak — live dark route map par status dekhein." data-hi="गाँव पिपरा (813201) से ट्रैक्टर/ट्रॉली सीधे आपकी गली तक — लाइव मैप पर ट्रैक करें।">Village Pipra (813201) se tractor/trolley seedha aapki gali tak — live dark route map par status dekhein.</p>
+          <p data-en="Village Pipra, Post Karharia, Sultanganj (813201) se tractor/trolley seedha aapki gali tak — live route map par status dekhein." data-hi="गाँव पिपरा, करहरिया, सुल्तानगंज (813201) से ट्रैक्टर/ट्रॉली सीधे आपकी गली तक — लाइव मैप पर ट्रैक करें।">Village Pipra, Post Karharia, Sultanganj (813201) se tractor/trolley seedha aapki gali tak — live route map par status dekhein.</p>
         </article>
       </div>
     </section>
@@ -967,30 +1078,29 @@
           <div id="plantMiniMap" class="plant-mini-map" aria-label="Village Pipra 813201 area map"></div>
           <div class="loc-map-chip">
             <span class="pulse-dot"></span>
-            <span>Village Pipra · PIN 813201 · Bihar</span>
+            <span>Pipra, Karharia, Sultanganj · 813201</span>
           </div>
         </div>
 
         <aside class="loc-info-card">
           <div>
             <span class="tier-pill tier-pill-accent">FACTORY &amp; DISPATCH</span>
-            <h3>Abhi Tile and Blocks</h3>
+            <h3>ABHI TILE &amp; BLOCKS</h3>
             <p class="loc-addr">
-              <strong>Village Pipra</strong><br/>
-              Asarganj Area · PIN Code: <strong>813201</strong><br/>
-              Bihar, India
+              <strong>Village Pipra</strong>, Post Karharia, P.S. Bath<br/>
+              Sultanganj, Bhagalpur, Bihar - <strong>813201</strong>
             </p>
-            <small class="loc-pin-note">Map shows Asarganj / PIN 813201 region. Call or WhatsApp for exact factory gate directions.</small>
+            <small class="loc-pin-note">Map shows PIN 813201 / Sultanganj–Bhagalpur region. Call or WhatsApp for exact plant gate directions.</small>
           </div>
 
           <div class="loc-meta-list">
-            <div><span>Phone / WhatsApp</span><strong>+91 92046 21153</strong></div>
+            <div><span>Phone / WhatsApp</span><strong>9204621153 (+91 92046 21153)</strong></div>
             <div><span>Timing</span><strong>Mon – Sun · 7:00 AM – 7:00 PM</strong></div>
             <div><span>Supply Mode</span><strong>Retail &amp; Bulk · Tractor / Truck</strong></div>
           </div>
 
           <div class="loc-actions">
-            <a class="glow-cta full" href="https://www.google.com/maps/search/?api=1&query=Pipra+813201+Bihar" target="_blank" rel="noopener">
+            <a class="glow-cta full" href="https://www.google.com/maps/search/?api=1&query=Pipra+Karharia+Bath+Sultanganj+Bhagalpur+Bihar+813201" target="_blank" rel="noopener">
               <svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               <span>Open in Google Maps</span>
             </a>
@@ -1035,40 +1145,38 @@
     <div class="container footer-inner">
       <div class="footer-brand">
         <span class="footer-wordmark">ABHI TILE &amp; BLOCKS</span>
-        <p data-en="Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak." data-hi="इंटरलॉकिंग डिज़ाइनर पेवर ब्लॉक — सिंपल ₹25/पीस से डिज़ाइनर ₹30/पीस तक।">Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak.</p>
-        <p class="footer-addr">Village Pipra, Asarganj Area · PIN 813201 · Bihar</p>
+        <p data-en="Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak + Opening Offer." data-hi="इंटरलॉकिंग डिज़ाइनर पेवर ब्लॉक — सिंपल ₹25/पीस से डिज़ाइनर ₹30/पीस तक + ओपनिंग ऑफर।">Interlocking designer paver blocks — Simple ₹25/pc se Designer ₹30/pc tak + Opening Offer.</p>
+        <p class="footer-addr">Village Pipra, Post Karharia, P.S. Bath, Sultanganj, Bhagalpur, Bihar - 813201 | Phone/WhatsApp: 9204621153</p>
       </div>
       <div class="footer-contact">
         <span class="footer-label" data-en="DIRECT WHATSAPP / CALL" data-hi="डायरेक्ट व्हाट्सएप / कॉल">DIRECT WHATSAPP / CALL</span>
-        <a href="https://wa.me/919204621153?text=Namaste%20Abhi%20Tile%20and%20Blocks%2C%20mujhe%20paver%20blocks%20ke%20baare%20mein%20baat%20karni%20hai." target="_blank" rel="noopener" class="footer-phone">+91 92046 21153</a>
-        <small data-en="Village Pipra, 813201 · Retail &amp; Bulk Supply" data-hi="गाँव पिपरा, 813201 · रिटेल व बल्क सप्लाई">Village Pipra, 813201 · Retail &amp; Bulk Supply</small>
+        <a href="https://wa.me/919204621153?text=Namaste%20ABHI%20TILE%20%26%20BLOCKS%2C%20mujhe%20paver%20blocks%20ke%20baare%20mein%20baat%20karni%20hai." target="_blank" rel="noopener" class="footer-phone">9204621153</a>
+        <small>Phone/WhatsApp: 9204621153 · Retail &amp; Bulk Supply</small>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© <span id="year">2026</span> Abhi Tile and Blocks</span>
-      <span>Village Pipra · PIN 813201 · Bihar</span>
+      <span>© <span id="year">2026</span> ABHI TILE &amp; BLOCKS</span>
+      <span>Village Pipra, Post Karharia, P.S. Bath, Sultanganj, Bhagalpur, Bihar - 813201</span>
     </div>
   </footer>
 
-  <!-- NATIVE-APP STYLE MOBILE BOTTOM GLASS DOCK (<=720px only) -->
-  <nav class="mobile-dock" aria-label="Quick mobile navigation">
-    <a href="#shapes" class="dock-item">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      <span>Shapes</span>
+  <!-- ELDER-FRIENDLY MOBILE STICKY CALL + WHATSAPP BAR -->
+  <div class="elder-mobile-bar" role="region" aria-label="Quick Call and WhatsApp Booking">
+    <a href="tel:+919204621153" class="elder-btn elder-btn-call" aria-label="Seedha Call Karein 9204621153">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="elder-btn-text">
+        <strong>Seedha Call Karein</strong>
+        <small>(9204621153)</small>
+      </span>
     </a>
-    <a href="#studio3d" class="dock-item">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/></svg>
-      <span>3D</span>
+    <a href="https://wa.me/919204621153?text=Namaste%20ABHI%20TILE%20%26%20BLOCKS%2C%20mujhe%20Plant%20Opening%20Offer%20(500%2B%20blocks)%20book%20karna%20hai." target="_blank" rel="noopener" class="elder-btn elder-btn-wa" id="elderWaBtn" aria-label="WhatsApp Booking">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.5 0 .18 5.32.18 11.86c0 2.09.55 4.13 1.59 5.93L.08 24l6.37-1.67a11.83 11.83 0 005.59 1.42h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.39-8.41zM12.05 21.75h-.01a9.84 9.84 0 01-5.02-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.85 9.85 0 01-1.51-5.24c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.8 9.8 0 012.9 6.98c0 5.45-4.43 9.89-9.86 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+      <span class="elder-btn-text">
+        <strong>WhatsApp Booking</strong>
+        <small>Offer Lock Karein</small>
+      </span>
     </a>
-    <button type="button" class="dock-item" data-open-track>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <span>Track</span>
-    </button>
-    <button type="button" class="dock-item dock-primary" data-open-deliver>
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>Deliver</span>
-    </button>
-  </nav>
+  </div>
 
   <!-- SPOTLIGHT SHAPE MODAL (V2 Pedestal Style) -->
   <div class="modal-backdrop" id="shapeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1473,9 +1581,9 @@
 
   <script src="assets/lib/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script src="laying3d.js?v=4"></script>
-  <script src="marketplace.js?v=5"></script>
+  <script src="marketplace.js?v=6"></script>
   <script src="motion.js?v=4"></script>
 </body>
 </html>

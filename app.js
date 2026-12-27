@@ -750,7 +750,10 @@ const areaWidth = document.getElementById('areaWidth');
 const pcsPerSqft = document.getElementById('pcsPerSqft');
 const wasteToggle = document.getElementById('wasteToggle');
 const custName = document.getElementById('custName');
+const custPhone = document.getElementById('custPhone');
 const custLocation = document.getElementById('custLocation');
+const referralCode = document.getElementById('referralCode');
+const first15OfferCheck = document.getElementById('first15OfferCheck');
 
 function renderShapePicker() {
   calcShapePicker.innerHTML = PAVER_DATA.map(p => `
@@ -774,7 +777,9 @@ function renderShapePicker() {
 
 function getComputedQuantity() {
   if (calcMode === 'pieces') {
-    return Math.max(1, parseInt(piecesInput.value, 10) || 0);
+    const raw = parseInt(piecesInput.value, 10);
+    if (!Number.isFinite(raw) || raw < 500) return 500;
+    return Math.min(50000, raw);
   }
   const len = Math.max(0, parseFloat(areaLength.value) || 0);
   const wid = Math.max(0, parseFloat(areaWidth.value) || 0);
@@ -783,63 +788,153 @@ function getComputedQuantity() {
   let qty = area * density;
   if (wasteToggle.checked) qty *= 1.1;
   qty = Math.ceil(qty);
-  document.getElementById('areaHint').textContent = `${Math.round(area)} sq.ft. area · approx ${qty.toLocaleString('en-IN')} pcs ${wasteToggle.checked ? '(+10% wastage included)' : ''} — final count WhatsApp par confirm hoga.`;
+  const areaHint = document.getElementById('areaHint');
+  if (areaHint) {
+    areaHint.textContent = `${Math.round(area)} sq.ft. area · approx ${qty.toLocaleString('en-IN')} pcs ${wasteToggle.checked ? '(+10% wastage included)' : ''} — final count WhatsApp par confirm hoga.`;
+  }
   return Math.max(1, qty);
 }
 
-function buildOrderMessage() {
+function getOfferSnapshot() {
   const item = PAVER_DATA.find(p => p.id === selectedShapeId) || PAVER_DATA[0];
   const qty = getComputedQuantity();
-  const total = qty * item.rate;
+  const eligible = qty >= 500;
+  const freeBlocks = eligible ? Math.floor(qty * 0.1) : 0;
+  const cleanCode = (referralCode?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const first15Offer = Boolean(first15OfferCheck?.checked);
+  const discountAmount = eligible && (first15Offer || Boolean(cleanCode)) ? 500 : 0;
+  const subtotal = qty * item.rate;
+  const total = Math.max(0, subtotal - discountAmount);
+  const totalDelivered = qty + freeBlocks;
+  return {
+    item,
+    shapeName: item.name.toLowerCase().includes('paver') ? item.name : `${item.name} Paver`,
+    tier: item.tierLabel,
+    rate: item.rate,
+    img: item.shapeImg,
+    qty,
+    eligible,
+    freeBlocks,
+    totalDelivered,
+    referralCode: cleanCode,
+    first15Offer,
+    discountAmount,
+    subtotal,
+    total,
+    colorMix: selectedColor,
+    custName: (custName?.value || '').trim(),
+    custPhone: (custPhone?.value || '').replace(/\D/g, '').slice(-10),
+    custLoc: (custLocation?.value || '').trim()
+  };
+}
+window.getAbhiOfferSnapshot = getOfferSnapshot;
+
+function buildOrderMessage() {
+  const s = getOfferSnapshot();
+  const offerLabel = s.discountAmount > 0
+    ? (s.referralCode ? `₹500 OFF (VIP Code: ${s.referralCode})` : '₹500 OFF (First 15 Booking Offer)')
+    : (s.eligible ? 'Not applied' : 'Min. 500 blocks needed');
+
   const lines = [
-    'Namaste Abhi Tile and Blocks! 🙏',
-    'Mujhe paver block order / rate confirm karna hai:',
+    'Namaste ABHI TILE & BLOCKS! 🙏',
+    'Mujhe Plant Opening Offer ke saath Paver Blocks lock karne hain:',
     '',
-    `• Shape: ${item.name} (${item.tierLabel})`,
-    `• Rate: ₹${item.rate} / piece`,
-    `• Estimated Quantity: ${qty.toLocaleString('en-IN')} pcs`,
+    `• Customer Name: ${s.custName || '—'}`,
+    s.custPhone ? `• Mobile: ${s.custPhone}` : null,
+    `• Village / Address: ${s.custLoc || '—'}`,
+    `• Selected Design: ${s.shapeName} (${s.tier} · ₹${s.rate}/pc)`,
+    `• Color Mix: ${s.colorMix}`,
+    `• Block Quantity: ${s.qty.toLocaleString('en-IN')} pcs`,
     calcMode === 'area' ? `• Area: ${areaLength.value}ft × ${areaWidth.value}ft (${wasteToggle.checked ? '+10% wastage' : 'no wastage'})` : null,
-    `• Color Mix: ${selectedColor}`,
-    `• Estimated Total: ₹${total.toLocaleString('en-IN')}`,
-    custName.value.trim() ? `• Name: ${custName.value.trim()}` : null,
-    custLocation.value.trim() ? `• Location: ${custLocation.value.trim()}` : null,
+    `• Free Extra Blocks Earned (10%): ${s.freeBlocks.toLocaleString('en-IN')} pcs BILKUL FREE`,
+    `• Total Blocks Delivered: ${s.totalDelivered.toLocaleString('en-IN')} pcs`,
+    `• Referral Code: ${s.referralCode || 'None'}`,
+    `• Offer Discount: ${offerLabel}`,
+    `• Subtotal: ₹${s.subtotal.toLocaleString('en-IN')}`,
+    `• Final Estimated Price: ₹${s.total.toLocaleString('en-IN')}`,
     '',
-    'Kripya final delivery & availability bata dein.'
+    'Kripya mera slot & VIP Cashback Card confirm kar dein. (9204621153)'
   ].filter(Boolean);
   return lines.join('\n');
 }
 
 function updateSummary() {
-  const item = PAVER_DATA.find(p => p.id === selectedShapeId) || PAVER_DATA[0];
-  const qty = getComputedQuantity();
-  const total = qty * item.rate;
+  const s = getOfferSnapshot();
 
-  document.getElementById('sumImg').src = item.shapeImg;
-  document.getElementById('sumTier').textContent = item.tierLabel;
-  document.getElementById('sumName').textContent = item.name.toLowerCase().includes('paver') ? item.name : `${item.name} Paver`;
-  document.getElementById('sumRate').textContent = `₹${item.rate} / pc`;
-  document.getElementById('sumQty').textContent = `${qty.toLocaleString('en-IN')} pcs`;
-  document.getElementById('sumColor').textContent = selectedColor.split(' ')[0] + (selectedColor.includes('+') ? ' Mix' : '');
-  document.getElementById('sumUnitRate').textContent = `₹${item.rate}`;
-  const totalEl = document.getElementById('sumTotal');
-  if (window.rollTotal) window.rollTotal(totalEl, total); // animated by motion.js
-  else totalEl.textContent = `₹${total.toLocaleString('en-IN')}`;
-  const estBadge = document.getElementById('estimateBadge');
-  if (estBadge) estBadge.textContent = qty >= 1000 ? `${(qty / 1000).toFixed(1)}k` : qty;
+  document.getElementById('sumImg').src = s.img;
+  document.getElementById('sumTier').textContent = s.tier;
+  document.getElementById('sumName').textContent = s.shapeName;
+  document.getElementById('sumRate').textContent = `₹${s.rate} / pc`;
+  document.getElementById('sumQty').textContent = `${s.qty.toLocaleString('en-IN')} pcs`;
+  document.getElementById('sumColor').textContent = s.colorMix.split(' ')[0] + (s.colorMix.includes('+') ? ' Mix' : '');
 
-  const bulkNudge = document.getElementById('bulkNudge');
-  if (bulkNudge) {
-    if (qty >= 1000) {
-      bulkNudge.classList.add('unlocked');
-      bulkNudge.textContent = 'Bulk Order Eligible: Priority trolley slot + best factory rate — WhatsApp par claim karein.';
+  const freeBonusBar = document.getElementById('freeBonusBar');
+  const freeBonusText = document.getElementById('freeBonusText');
+  const freeBonusPill = document.getElementById('freeBonusPill');
+  if (freeBonusBar && freeBonusText && freeBonusPill) {
+    if (s.eligible) {
+      freeBonusBar.classList.remove('locked');
+      freeBonusText.innerHTML = `🎁 ${s.qty.toLocaleString('en-IN')} Blocks par <strong>${s.freeBlocks.toLocaleString('en-IN')} Extra Blocks BILKUL FREE!</strong> (Total ${s.totalDelivered.toLocaleString('en-IN')} pcs milega)`;
+      freeBonusPill.textContent = `+${s.freeBlocks} FREE`;
     } else {
-      bulkNudge.classList.remove('unlocked');
-      bulkNudge.textContent = `${(1000 - qty).toLocaleString('en-IN')} pcs aur jodkar Bulk Order discount unlock karein (1,000+ pcs).`;
+      const need = 500 - s.qty;
+      freeBonusBar.classList.add('locked');
+      freeBonusText.innerHTML = `Sirf <strong>${need.toLocaleString('en-IN')} pcs</strong> aur jodkar <strong>50 Free Blocks + ₹500 Chhoot</strong> unlock karein!`;
+      freeBonusPill.textContent = 'MIN 500';
     }
   }
 
-  const msg = buildOrderMessage();
-  document.getElementById('waOrderBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  const offerHint = document.getElementById('offerStatusHint');
+  if (offerHint) {
+    if (!s.eligible) {
+      offerHint.classList.add('muted');
+      offerHint.textContent = 'ℹ️ ₹500 chhoot aur 10% free blocks ke liye minimum 500 blocks chahiye.';
+    } else if (s.discountAmount > 0) {
+      offerHint.classList.remove('muted');
+      offerHint.textContent = s.referralCode
+        ? `✅ VIP Code "${s.referralCode}" applied — ₹500 Instant Chhoot + ${s.freeBlocks} FREE Blocks!`
+        : `✅ First 15 Booking Offer applied — ₹500 Instant Chhoot + ${s.freeBlocks} FREE Blocks + VIP Card!`;
+    } else {
+      offerHint.classList.add('muted');
+      offerHint.textContent = 'Offer checkbox tick karein ya referral code (e.g., PIPRA101) daalein ₹500 chhoot ke liye.';
+    }
+  }
+
+  const sumFree = document.getElementById('sumFree');
+  const sumDelivered = document.getElementById('sumDelivered');
+  const sumSubtotal = document.getElementById('sumSubtotal');
+  const sumDiscountRow = document.getElementById('sumDiscountRow');
+  const sumDiscountLabel = document.getElementById('sumDiscountLabel');
+  const sumDiscount = document.getElementById('sumDiscount');
+
+  if (sumFree) sumFree.textContent = s.freeBlocks > 0 ? `+${s.freeBlocks.toLocaleString('en-IN')} pcs FREE` : '0 pcs';
+  if (sumDelivered) sumDelivered.textContent = `${s.totalDelivered.toLocaleString('en-IN')} pcs`;
+  if (sumSubtotal) sumSubtotal.textContent = `₹${s.subtotal.toLocaleString('en-IN')}`;
+  if (sumDiscountRow && sumDiscount && sumDiscountLabel) {
+    sumDiscountRow.style.display = s.discountAmount > 0 ? '' : 'none';
+    sumDiscountLabel.textContent = s.referralCode ? `VIP Code (${s.referralCode})` : 'First 15 Booking Chhoot';
+    sumDiscount.textContent = `−₹${s.discountAmount.toLocaleString('en-IN')}`;
+  }
+
+  const totalEl = document.getElementById('sumTotal');
+  if (window.rollTotal) window.rollTotal(totalEl, s.total);
+  else totalEl.textContent = `₹${s.total.toLocaleString('en-IN')}`;
+
+  const bulkNudge = document.getElementById('bulkNudge');
+  if (bulkNudge) {
+    if (s.qty >= 1500) {
+      bulkNudge.classList.add('unlocked');
+      bulkNudge.textContent = `🎉 Mega Bonus Unlocked: ${s.freeBlocks.toLocaleString('en-IN')} Blocks BILKUL FREE + priority trolley dispatch!`;
+    } else {
+      bulkNudge.classList.remove('unlocked');
+      bulkNudge.textContent = `${(1500 - s.qty).toLocaleString('en-IN')} pcs aur jodkar 150+ FREE Bonus Blocks (1,500+ order) unlock karein!`;
+    }
+  }
+
+  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage())}`;
+  document.getElementById('waOrderBtn').href = waHref;
+  const elderWa = document.getElementById('elderWaBtn');
+  if (elderWa) elderWa.href = waHref;
 }
 
 function jumpToCalculator(shapeId) {
@@ -875,9 +970,16 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
   });
 });
 
-// Qty controls
+// Qty controls (Minimum 500 blocks, default 500)
 piecesInput.addEventListener('input', () => {
-  piecesRange.value = Math.min(5000, Math.max(50, Number(piecesInput.value) || 50));
+  const val = parseInt(piecesInput.value, 10) || 500;
+  piecesRange.value = Math.min(5000, Math.max(500, val));
+  updateSummary();
+});
+piecesInput.addEventListener('blur', () => {
+  const val = Math.max(500, parseInt(piecesInput.value, 10) || 500);
+  piecesInput.value = val;
+  piecesRange.value = Math.min(5000, val);
   updateSummary();
 });
 piecesRange.addEventListener('input', () => {
@@ -885,27 +987,29 @@ piecesRange.addEventListener('input', () => {
   updateSummary();
 });
 document.getElementById('qtyMinus').addEventListener('click', () => {
-  piecesInput.value = Math.max(10, (parseInt(piecesInput.value, 10) || 100) - 50);
-  piecesRange.value = Math.min(5000, piecesInput.value);
+  piecesInput.value = Math.max(500, (parseInt(piecesInput.value, 10) || 500) - 50);
+  piecesRange.value = Math.min(5000, Math.max(500, Number(piecesInput.value)));
   updateSummary();
 });
 document.getElementById('qtyPlus').addEventListener('click', () => {
-  piecesInput.value = (parseInt(piecesInput.value, 10) || 0) + 50;
-  piecesRange.value = Math.min(5000, piecesInput.value);
+  piecesInput.value = Math.max(500, (parseInt(piecesInput.value, 10) || 500) + 50);
+  piecesRange.value = Math.min(5000, Number(piecesInput.value));
   updateSummary();
 });
 document.querySelectorAll('.quick-qty button').forEach(b => {
   b.addEventListener('click', () => {
     piecesInput.value = b.dataset.qty;
-    piecesRange.value = Math.min(5000, b.dataset.qty);
+    piecesRange.value = Math.min(5000, Math.max(500, Number(b.dataset.qty)));
     updateSummary();
   });
 });
 
-[areaLength, areaWidth, pcsPerSqft, wasteToggle, custName, custLocation].forEach(el => {
-  el.addEventListener('input', updateSummary);
-  el.addEventListener('change', updateSummary);
-});
+[areaLength, areaWidth, pcsPerSqft, wasteToggle, custName, custPhone, custLocation, referralCode, first15OfferCheck]
+  .filter(Boolean)
+  .forEach(el => {
+    el.addEventListener('input', updateSummary);
+    el.addEventListener('change', updateSummary);
+  });
 
 document.querySelectorAll('.color-chip').forEach(chip => {
   chip.addEventListener('click', () => {
@@ -984,8 +1088,19 @@ function bindTiltCards() {
   });
 }
 
-// ---------------- 11. SCROLL PROGRESS & HERO PARALLAX (NO PRELOADER) ----------------
+// ---------------- 11. SCROLL PROGRESS, TOP CHROME HEIGHT & HERO PARALLAX ----------------
 (function initDesignerMotion() {
+  const topChrome = document.getElementById('topChrome');
+  const syncChromeHeight = () => {
+    if (!topChrome) return;
+    document.documentElement.style.setProperty('--chrome-h', `${Math.ceil(topChrome.getBoundingClientRect().height)}px`);
+  };
+  if (topChrome) {
+    syncChromeHeight();
+    if (window.ResizeObserver) new ResizeObserver(syncChromeHeight).observe(topChrome);
+    window.addEventListener('resize', syncChromeHeight, { passive: true });
+  }
+
   const progressBar = document.getElementById('scrollProgress');
   const heroWord = document.querySelector('.hero-bg-word');
 

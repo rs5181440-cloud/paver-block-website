@@ -43,7 +43,7 @@
       colorMix: '3-Color Mix',
       speed: 'express',
       slotText: 'Deliver Now (Same-Day)',
-      address: 'Asarganj Market, 813201',
+      address: 'Pipra, Karharia, Sultanganj (813201)',
       pincode: '813201',
       access: 'Tractor / Pickup',
       payment: '20% Advance + Balance on Unloading',
@@ -145,6 +145,9 @@
   }
 
   function getCalcSnapshot() {
+    if (typeof window.getAbhiOfferSnapshot === 'function') {
+      return window.getAbhiOfferSnapshot();
+    }
     const name = ($('sumName')?.textContent || 'I-Shape Paver').trim();
     const rateNum = parseInt(($('sumRate')?.textContent || '25').replace(/[^0-9]/g, ''), 10) || 25;
     const qtyNum = parseInt(($('sumQty')?.textContent || '500').replace(/[^0-9]/g, ''), 10) || 500;
@@ -152,8 +155,26 @@
     const tier = ($('sumTier')?.textContent || 'SIMPLE').trim();
     const img = $('sumImg')?.getAttribute('src') || 'assets/images/shape-ishape.jpg';
     const custName = ($('custName')?.value || '').trim();
+    const custPhone = ($('custPhone')?.value || '').replace(/\D/g, '').slice(-10);
     const custLoc = ($('custLocation')?.value || '').trim();
-    return { shapeName: name, rate: rateNum, qty: qtyNum, total: rateNum * qtyNum, colorMix: color, tier, img, custName, custLoc };
+    return {
+      shapeName: name,
+      rate: rateNum,
+      qty: qtyNum,
+      freeBlocks: qtyNum >= 500 ? Math.floor(qtyNum * 0.1) : 0,
+      totalDelivered: qtyNum + (qtyNum >= 500 ? Math.floor(qtyNum * 0.1) : 0),
+      discountAmount: 0,
+      referralCode: '',
+      first15Offer: false,
+      subtotal: rateNum * qtyNum,
+      total: rateNum * qtyNum,
+      colorMix: color,
+      tier,
+      img,
+      custName,
+      custPhone,
+      custLoc
+    };
   }
 
   function openOverlay(el) {
@@ -510,7 +531,7 @@
     if (!rateLockForm?.classList.contains('hidden')) {
       const user = getActiveUser();
       if ($('rlName') && !$('rlName').value) $('rlName').value = ($('custName')?.value || user?.name || '').trim();
-      if ($('rlPhone') && !$('rlPhone').value && user?.phone) $('rlPhone').value = user.phone;
+      if ($('rlPhone') && !$('rlPhone').value) $('rlPhone').value = (($('custPhone')?.value || user?.phone || '').replace(/\D/g, '').slice(-10));
       $('rlPhone')?.focus();
     }
   });
@@ -543,6 +564,8 @@
             shapeName: snap.shapeName,
             qty: snap.qty,
             colorMix: snap.colorMix,
+            referralCode: snap.referralCode || '',
+            first15Offer: Boolean(snap.first15Offer),
             notes: `Locked from calculator: ₹${snap.rate}/pc`
           }
         });
@@ -577,12 +600,14 @@
     const snap = getCalcSnapshot();
     $('delPreviewImg').src = snap.img;
     $('delShapeName').textContent = snap.shapeName;
-    $('delQtyRate').textContent = `${snap.qty.toLocaleString('en-IN')} pcs × ₹${snap.rate}`;
+    const bonusTxt = snap.freeBlocks > 0 ? ` (+${snap.freeBlocks} FREE)` : '';
+    const discTxt = snap.discountAmount > 0 ? ` · −₹${snap.discountAmount}` : '';
+    $('delQtyRate').textContent = `${snap.qty.toLocaleString('en-IN')} pcs × ₹${snap.rate}${bonusTxt}${discTxt}`;
     $('delColor').textContent = snap.colorMix;
     $('delTotal').textContent = `₹${snap.total.toLocaleString('en-IN')}`;
     const user = getActiveUser();
     if ($('delName') && !$('delName').value) $('delName').value = snap.custName || user?.name || '';
-    if ($('delPhone') && !$('delPhone').value && user?.phone) $('delPhone').value = user.phone;
+    if ($('delPhone') && !$('delPhone').value) $('delPhone').value = snap.custPhone || user?.phone || '';
     if ($('delAddress') && !$('delAddress').value && snap.custLoc) $('delAddress').value = snap.custLoc;
   }
 
@@ -697,6 +722,8 @@
             shapeName: snap.shapeName,
             qty: snap.qty,
             colorMix: snap.colorMix,
+            referralCode: snap.referralCode || '',
+            first15Offer: Boolean(snap.first15Offer),
             speed: deliverSpeed,
             slotText,
             access: siteAccess,
@@ -714,6 +741,10 @@
           tier: snap.tier,
           rate: snap.rate,
           qty: snap.qty,
+          freeBlocks: snap.freeBlocks || 0,
+          discountAmount: snap.discountAmount || 0,
+          offerCode: snap.referralCode || null,
+          totalDelivered: snap.totalDelivered || snap.qty,
           total: snap.total,
           colorMix: snap.colorMix,
           speed: deliverSpeed,
@@ -804,24 +835,24 @@
       zoomAnimation: true
     });
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16
     }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16,
-      opacity: 0.72
+      opacity: 0.85
     }).addTo(map);
 
     L.polyline(ROUTE_COORDS, {
-      color: '#ECEAE4',
+      color: '#162B49',
       weight: 3,
-      opacity: 0.25,
+      opacity: 0.35,
       dashArray: '6, 9',
       lineCap: 'round'
     }).addTo(map);
 
     haloLine = L.polyline([ROUTE_COORDS[0]], {
-      color: '#FF7034',
+      color: '#C86446',
       weight: 14,
       opacity: 0.22,
       lineCap: 'round',
@@ -829,7 +860,7 @@
     }).addTo(map);
 
     completedLine = L.polyline([ROUTE_COORDS[0]], {
-      color: '#FF7A3D',
+      color: '#C86446',
       weight: 4,
       opacity: 0.98,
       lineCap: 'round',
@@ -838,7 +869,7 @@
 
     const plantIcon = L.divIcon({
       className: 'map-beacon-wrap',
-      html: `<div class="beacon-plant"><span></span></div><div class="beacon-lbl">PIPRA · 813201</div>`,
+      html: `<div class="beacon-plant"><span></span></div><div class="beacon-lbl">PIPRA · SULTANGANJ</div>`,
       iconSize: [24, 24],
       iconAnchor: [12, 12]
     });
@@ -934,8 +965,10 @@
     $('trkBarFill').style.width = `${Math.max(6, Math.round(Number(order.truckProgress || 0.04) * 100))}%`;
     $('trkJustPlaced').classList.toggle('hidden', !justPlaced);
 
+    const freeTxt = Number(order.freeBlocks || 0) > 0 ? ` (+${Number(order.freeBlocks)} FREE)` : '';
+    const discTxt = Number(order.discountAmount || 0) > 0 ? ` · −₹${Number(order.discountAmount)} OFF` : '';
     $('trkItemLine').textContent = `${order.shapeName} (${order.colorMix})`;
-    $('trkAmountLine').textContent = `${Number(order.qty || 0).toLocaleString('en-IN')} pcs · ₹${Number(order.total || 0).toLocaleString('en-IN')}`;
+    $('trkAmountLine').textContent = `${Number(order.qty || 0).toLocaleString('en-IN')} pcs${freeTxt} · ₹${Number(order.total || 0).toLocaleString('en-IN')}${discTxt}`;
     $('trkDriverName').textContent = order.driverName || 'Ramesh Yadav';
     $('trkVehicle').textContent = order.vehicle || 'Tractor Trolley · BR-08-4821';
 
@@ -943,17 +976,19 @@
     if (destLbl) destLbl.textContent = String(order.address || 'SITE').slice(0, 16).toUpperCase();
 
     const waText = [
-      `Namaste Abhi Tile and Blocks!`,
+      `Namaste ABHI TILE & BLOCKS!`,
       `Mera Deliver Now order confirm karein:`,
       `• Order ID: #${order.id}`,
       `• Block: ${order.shapeName} (${order.colorMix})`,
-      `• Qty: ${Number(order.qty || 0).toLocaleString('en-IN')} pcs × ₹${order.rate} = ₹${Number(order.total || 0).toLocaleString('en-IN')}`,
+      `• Qty: ${Number(order.qty || 0).toLocaleString('en-IN')} pcs × ₹${order.rate}${freeTxt}`,
+      Number(order.discountAmount || 0) > 0 ? `• Offer Discount: −₹${Number(order.discountAmount)} ${order.offerCode ? `(Code: ${order.offerCode})` : '(First 15 Offer)'}` : null,
+      `• Final Total: ₹${Number(order.total || 0).toLocaleString('en-IN')}`,
       `• Delivery: ${order.slotText}`,
       `• Address: ${order.address} (PIN: ${order.pincode})`,
       `• Site Access: ${order.access}`,
       `• Payment: ${order.payment}`,
       `• Customer: ${order.customerName} (${order.customerPhone})`
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     $('trkWaSendBtn').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText)}`;
     $('trkDriverWa').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Order #${order.id} delivery update chahiye.`)}`;
 
@@ -1343,7 +1378,7 @@
     }
   });
 
-  // ---------------- Embedded Plant Mini-Map (Village Pipra, 813201) ----------------
+  // ---------------- Embedded Plant Mini-Map (Village Pipra, Sultanganj, 813201) ----------------
   function initPlantMiniMap() {
     const el = document.getElementById('plantMiniMap');
     if (!el || !window.L) return;
@@ -1354,20 +1389,20 @@
       attributionControl: false,
       scrollWheelZoom: false
     });
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16
     }).addTo(pmap);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16,
-      opacity: 0.78
+      opacity: 0.88
     }).addTo(pmap);
     L.circle(PLANT_COORD, {
       radius: 4500,
-      color: '#FF7034',
-      weight: 1.5,
-      opacity: 0.5,
-      fillColor: '#FF7034',
-      fillOpacity: 0.08
+      color: '#C86446',
+      weight: 2,
+      opacity: 0.65,
+      fillColor: '#C86446',
+      fillOpacity: 0.1
     }).addTo(pmap);
     L.marker(PLANT_COORD, {
       icon: L.divIcon({
@@ -1381,7 +1416,7 @@
 
   $('copyAddrBtn')?.addEventListener('click', async () => {
     const btn = $('copyAddrBtn');
-    const addr = 'Abhi Tile and Blocks, Village Pipra, Asarganj Area, PIN 813201, Bihar | Phone/WhatsApp: +91 92046 21153';
+    const addr = 'ABHI TILE & BLOCKS, Village Pipra, Post Karharia, P.S. Bath, Sultanganj, Bhagalpur, Bihar - 813201 | Phone/WhatsApp: 9204621153';
     try {
       await navigator.clipboard.writeText(addr);
       if (btn) { btn.textContent = 'Address Copied'; setTimeout(() => { btn.textContent = 'Copy Full Address'; }, 2000); }

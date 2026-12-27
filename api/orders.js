@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import {
+  computeOfferSummary,
+  formatPaymentWithOffer,
   getAuthUserFromRequest,
   getCatalogRate,
   jsonRes,
@@ -110,7 +112,11 @@ export async function POST(request) {
 
     const rate = getCatalogRate(shapeName);
     const tier = rate >= 28 ? 'DESIGNER' : 'SIMPLE';
-    const total = rate * qty;
+    const referralCode = safeText(body.referralCode || '', 32);
+    const first15Offer = Boolean(body.first15Offer);
+    const offer = computeOfferSummary(rate, qty, { referralCode, first15Offer });
+    const total = offer.total;
+    const paymentWithOffer = formatPaymentWithOffer(paymentNote, offer);
     const authUser = await getAuthUserFromRequest(request);
     const t0 = nowIstTime();
 
@@ -138,7 +144,7 @@ export async function POST(request) {
             address,
             pincode,
             access_type: accessType,
-            payment_note: paymentNote,
+            payment_note: paymentWithOffer,
             stage_index: 0,
             truck_progress: 0.04,
             timestamps: [t0, 'Pending', 'Pending', 'Pending'],

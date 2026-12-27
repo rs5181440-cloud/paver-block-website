@@ -125,14 +125,79 @@ export function verifyOwnerPin(request) {
   return crypto.timingSafeEqual(h1, h2);
 }
 
+export function computeOfferSummary(rate, qty, { referralCode = '', first15Offer = false } = {}) {
+  const safeRate = Math.max(0, Number(rate) || 0);
+  const safeQty = Math.max(0, Math.floor(Number(qty) || 0));
+  const cleanCode = safeText(referralCode, 32).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const eligible = safeQty >= 500;
+  const freeBlocks = eligible ? Math.floor(safeQty * 0.1) : 0;
+  const appliedFirst15 = eligible && Boolean(first15Offer);
+  const appliedReferral = eligible && Boolean(cleanCode);
+  const discountAmount = (appliedFirst15 || appliedReferral) ? 500 : 0;
+  const subtotal = safeRate * safeQty;
+  const total = Math.max(0, subtotal - discountAmount);
+  return {
+    eligible,
+    freeBlocks,
+    totalDelivered: safeQty + freeBlocks,
+    offerCode: cleanCode || null,
+    first15Offer: appliedFirst15,
+    discountAmount,
+    subtotal,
+    total
+  };
+}
+
+export function formatPaymentWithOffer(basePayment, offer) {
+  const base = safeText(basePayment || 'COD / UPI on Unloading', 80);
+  if (!offer || (offer.freeBlocks <= 0 && offer.discountAmount <= 0 && !offer.offerCode)) {
+    return base;
+  }
+  const tags = [];
+  if (offer.freeBlocks > 0) tags.push(`+${offer.freeBlocks} FREE`);
+  if (offer.discountAmount > 0) tags.push(`-₹${offer.discountAmount}`);
+  if (offer.offerCode) tags.push(`CODE:${offer.offerCode}`);
+  else if (offer.first15Offer) tags.push('FIRST15');
+  return safeText(`${base} | ${tags.join(' ')}`, 160);
+}
+
+function parseOfferFromPaymentNote(note) {
+  const raw = String(note || '');
+  const parts = raw.split(' | ');
+  const base = parts[0] || raw;
+  const meta = parts.slice(1).join(' | ');
+  const freeMatch = meta.match(/\+(\d+)\s*FREE/i);
+  const discMatch = meta.match(/-₹(\d+)/i);
+  const codeMatch = meta.match(/CODE:([A-Z0-9_-]+)/i);
+  return {
+    payment: base.trim() || 'COD / UPI on Unloading',
+    freeBlocks: freeMatch ? parseInt(freeMatch[1], 10) : 0,
+    discountAmount: discMatch ? parseInt(discMatch[1], 10) : 0,
+    offerCode: codeMatch ? codeMatch[1].toUpperCase() : null,
+    first15Offer: /FIRST15/i.test(meta)
+  };
+}
+
 export function mapOrderForClient(row, { includeFullPhone = false } = {}) {
+  const parsedOffer = parseOfferFromPaymentNote(row.payment_note);
+  const freeBlocks = Number.isFinite(row.free_blocks) ? row.free_blocks : parsedOffer.freeBlocks;
+  const discountAmount = Number.isFinite(row.discount_amount) ? row.discount_amount : parsedOffer.discountAmount;
+  const offerCode = row.offer_code || parsedOffer.offerCode || null;
+  const first15Offer = Boolean(row.first15_offer ?? parsedOffer.first15Offer);
+  const qty = Number(row.qty || 0);
   return {
     id: row.order_code,
     createdAt: row.created_at,
     shapeName: row.shape_name,
     tier: row.tier,
     rate: row.rate,
-    qty: row.qty,
+    qty,
+    freeBlocks,
+    totalDelivered: qty + freeBlocks,
+    discountAmount,
+    offerCode,
+    first15Offer,
+    subtotal: Number(row.rate || 0) * qty,
     total: row.total,
     colorMix: row.color_mix,
     speed: row.speed,
@@ -140,7 +205,7 @@ export function mapOrderForClient(row, { includeFullPhone = false } = {}) {
     address: row.address,
     pincode: row.pincode,
     access: row.access_type,
-    payment: row.payment_note,
+    payment: parsedOffer.payment,
     customerName: row.customer_name,
     customerPhone: includeFullPhone ? row.customer_phone : maskPhone(row.customer_phone),
     driverName: row.driver_name,
