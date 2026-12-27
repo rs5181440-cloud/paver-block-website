@@ -4580,3 +4580,198 @@ body.is-loading .compare-stage {
   .rate-lock-banner { padding: 20px; }
   .urgency-chip { font-size: 10px !important; }
 }
+
+/* =========================================================
+   SUPABASE LIVE LAYER: Rate-Lock, Auth Tabs, Order Lookup, Owner Console
+   ========================================================= */
+.rl-inline-wrap {
+  margin-top: 10px;
+}
+.rl-inline-form {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 8px;
+}
+.rl-hint {
+  font-size: 11.5px;
+  color: rgba(236, 234, 228, 0.72);
+  line-height: 1.4;
+}
+.rl-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rl-msg-ok {
+  color: #8af5b0 !important;
+}
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+.auth-mode-tab {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: transparent;
+  color: rgba(236, 234, 228, 0.72);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.auth-mode-tab.active {
+  background: rgba(217, 104, 58, 0.22);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(217, 104, 58, 0.5);
+}
+.trk-lookup-bar {
+  display: grid;
+  grid-template-columns: 1fr 94px auto;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.trk-inp {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eceae4;
+  font-size: 12px;
+  font-family: inherit;
+}
+.trk-inp:focus {
+  outline: none;
+  border-color: rgba(217, 104, 58, 0.7);
+}
+.trk-find-btn {
+  height: 36px;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+}
+.owner-pin-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  gap: 10px;
+}
+.owner-pin-box h4 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.owner-pin-form {
+  display: grid;
+  gap: 10px;
+}
+.owner-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.live-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8af5b0;
+  background: rgba(37, 211, 102, 0.12);
+  border: 1px solid rgba(37, 211, 102, 0.34);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.owner-order-select {
+  background: #14171d;
+  color: #eceae4;
+}
+.owner-leads-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.lead-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.lead-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lead-card small {
+  color: rgba(236, 234, 228, 0.68);
+  font-size: 11px;
+}
+.lead-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+.lead-actions a,
+.lead-actions button {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eceae4;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lead-actions a.wa {
+  border-color: rgba(37, 211, 102, 0.42);
+  color: #8af5b0;
+}
+.lead-status-pill {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(217, 104, 58, 0.2);
+  color: #ffd3b8;
+}
+.lead-status-pill.contacted,
+.lead-status-pill.converted {
+  background: rgba(37, 211, 102, 0.18);
+  color: #8af5b0;
+}
+@media (max-width: 520px) {
+  .rl-field-row {
+    grid-template-columns: 1fr;
+  }
+  .trk-lookup-bar {
+    grid-template-columns: 1fr 82px auto;
+  }
+}

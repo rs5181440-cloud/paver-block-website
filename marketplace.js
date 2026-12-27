@@ -1,14 +1,17 @@
 /* =========================================================
-   ABHI TILE AND BLOCKS — Marketplace Engine v2
-   • Apple Liquid-Glass Login (Mobile OTP / Google / Apple — Demo)
-   • Deliver Now & Scheduled Checkout -> Order ID + WhatsApp
-   • REAL Interactive Dark Map Live Tracker (Leaflet + CartoDB Dark)
+   ABHI TILE AND BLOCKS — Marketplace Engine v3 (Supabase Live)
+   • Real Supabase Orders + Live Tracking + Driver Phone GPS (/api/*)
+   • Real Rate-Lock & Estimate Leads Inbox (Owner PIN Protected)
+   • Real Supabase Auth (Email OTP + Google OAuth) + Demo Mobile Fallback
+   • Real Interactive Dark Map Live Tracker (Leaflet + ArcGIS Dark Gray)
    ========================================================= */
 
 (function () {
   const WHATSAPP = '919204621153';
   const STORAGE_USER = 'abhi_demo_user_v1';
   const STORAGE_ORDERS = 'abhi_demo_orders_v2';
+  const STORAGE_TRACK_KEYS = 'abhi_track_keys_v1';
+  const STORAGE_OWNER_PIN = 'abhi_owner_pin_session';
 
   // Verified Asarganj / PIN 813201 (Village Pipra area, Bihar) real coordinates
   const PLANT_COORD = [25.1471, 86.6887];
@@ -32,7 +35,7 @@
     {
       id: 'ATB-1042',
       createdAt: 'Today, 07:42 AM',
-      shapeName: '3D Hexagon',
+      shapeName: '3D Hex Cube',
       tier: 'DESIGNER',
       rate: 30,
       qty: 600,
@@ -45,25 +48,74 @@
       access: 'Tractor / Pickup',
       payment: '20% Advance + Balance on Unloading',
       customerName: 'Demo Order',
-      customerPhone: '9204621153',
+      customerPhone: '******1153',
       driverName: 'Ramesh Yadav',
       vehicle: 'Tractor Trolley · BR-08-4821',
       stageIndex: 2,
       truckProgress: 0.58,
-      timestamps: ['07:42 AM', '07:55 AM', '08:08 AM', 'Pending']
+      timestamps: ['07:42 AM', '07:55 AM', '08:08 AM', 'Pending'],
+      isDemo: true
     }
   ];
 
   const $ = (id) => document.getElementById(id);
 
-  function loadUser() {
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Runtime backend state (loaded from /api/config when hosted on Vercel)
+  let apiEnabled = false;
+  let supabaseClient = null;
+  let sbSession = null;
+  let ownerPin = sessionStorage.getItem(STORAGE_OWNER_PIN) || '';
+  let ownerOrdersCache = [];
+  let ownerLeadsCache = [];
+  let liveOrdersCache = {}; // { 'ATB-xxxx': orderObj }
+  let activeTrackPhone4 = '';
+  let pollTimer = null;
+  let gpsWatchId = null;
+  let lastGpsSentAt = 0;
+
+  function loadTrackKeys() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_TRACK_KEYS) || '{}') || {}; } catch { return {}; }
+  }
+  function saveTrackKey(code, phone4) {
+    if (!code) return;
+    const keys = loadTrackKeys();
+    keys[String(code).toUpperCase().replace(/^#/, '')] = String(phone4 || '').slice(-4);
+    localStorage.setItem(STORAGE_TRACK_KEYS, JSON.stringify(keys));
+  }
+
+  function loadDemoUser() {
     try { return JSON.parse(localStorage.getItem(STORAGE_USER) || 'null'); } catch { return null; }
   }
-  function saveUser(u) {
+  function saveDemoUser(u) {
     if (u) localStorage.setItem(STORAGE_USER, JSON.stringify(u));
     else localStorage.removeItem(STORAGE_USER);
     renderAuthUI();
   }
+  function getActiveUser() {
+    if (sbSession?.user) {
+      const u = sbSession.user;
+      const meta = u.user_metadata || {};
+      const email = u.email || '';
+      return {
+        name: meta.full_name || meta.name || email.split('@')[0] || 'Customer',
+        email,
+        phone: u.phone || '',
+        method: u.app_metadata?.provider === 'google' ? 'google' : 'email',
+        isLive: true
+      };
+    }
+    return loadDemoUser();
+  }
+
   function loadOrders() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_ORDERS) || 'null');
@@ -75,6 +127,19 @@
   function saveOrders(list) {
     localStorage.setItem(STORAGE_ORDERS, JSON.stringify(list));
   }
+  function upsertLocalOrder(order) {
+    if (!order || !order.id) return;
+    liveOrdersCache[order.id] = order;
+    const list = loadOrders();
+    const idx = list.findIndex((o) => o.id === order.id);
+    if (idx >= 0) list[idx] = order;
+    else list.unshift(order);
+    saveOrders(list);
+  }
+  function getOrderById(id) {
+    return liveOrdersCache[id] || loadOrders().find((o) => o.id === id) || loadOrders()[0];
+  }
+
   function getNowTime() {
     return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   }
@@ -106,22 +171,93 @@
     }
   }
 
+  async function apiFetch(path, { method = 'GET', body, headers = {} } = {}) {
+    const hdrs = { ...headers };
+    if (body !== undefined) hdrs['Content-Type'] = 'application/json';
+    if (sbSession?.access_token && !hdrs.Authorization) {
+      hdrs.Authorization = `Bearer ${sbSession.access_token}`;
+    }
+    const res = await fetch(path, {
+      method,
+      headers: hdrs,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // Initialize Supabase via /api/config (zero secrets in browser!)
+  async function initBackend() {
+    try {
+      const cfg = await apiFetch('/api/config');
+      if (cfg && cfg.enabled && cfg.supabaseUrl && cfg.supabasePublishableKey) {
+        apiEnabled = true;
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          });
+          const { data } = await supabaseClient.auth.getSession();
+          sbSession = data?.session || null;
+          renderAuthUI();
+          supabaseClient.auth.onAuthStateChange((_evt, session) => {
+            sbSession = session || null;
+            renderAuthUI();
+            if (sbSession && loginModal?.classList.contains('open')) {
+              openLoginModal();
+            }
+          });
+        }
+        // Refresh seeded demo order from Supabase
+        try {
+          const d = await apiFetch('/api/orders?demo=1');
+          if (d?.order) upsertLocalOrder(d.order);
+        } catch {}
+      }
+    } catch {
+      // Graceful fallback to local demo mode when running offline or on static-only host
+      apiEnabled = false;
+    }
+    updateAuthNote();
+  }
+
   // =========================================================
-  // 1. APPLE-GLASS LOGIN
+  // 1. APPLE-GLASS LOGIN (Live Email OTP + Google OAuth + Demo Mobile)
   // =========================================================
   const loginModal = $('loginModal');
   const authNavBtn = $('authNavBtn');
   const authStepMain = $('authStepMain');
   const authStepOtp = $('authStepOtp');
   const authStepProfile = $('authStepProfile');
+  let authTab = 'email';
   let pendingPhone = '';
+  let pendingEmail = '';
+  let pendingOtpMode = 'mobile'; // 'email' | 'mobile'
+
+  function updateAuthNote() {
+    const note = $('authModeNote');
+    if (!note) return;
+    if (apiEnabled && supabaseClient) {
+      note.textContent = 'Live Supabase Auth connected: Email OTP works live. Phone SMS OTP needs Twilio/Msg91 (demo OTP: 123456). Google OAuth works once enabled in Supabase Dashboard.';
+    } else {
+      note.textContent = 'Local Preview Mode: Deploy on Vercel to activate live Supabase Email OTP, Orders & GPS.';
+    }
+  }
 
   function renderAuthUI() {
-    const user = loadUser();
+    const user = getActiveUser();
     if (!authNavBtn) return;
     if (user) {
-      const initial = (user.name || user.phone || 'U').trim().charAt(0).toUpperCase();
-      authNavBtn.innerHTML = `<span class="nav-avatar">${initial}</span><span class="nav-auth-lbl">${(user.name || 'Account').split(' ')[0]}</span>`;
+      const initial = (user.name || user.phone || user.email || 'U').trim().charAt(0).toUpperCase();
+      authNavBtn.innerHTML = `<span class="nav-avatar">${escHtml(initial)}</span><span class="nav-auth-lbl">${escHtml((user.name || 'Account').split(' ')[0])}</span>`;
       authNavBtn.classList.add('signed-in');
     } else {
       authNavBtn.innerHTML = `<span class="nav-auth-lbl" data-en="Sign In" data-hi="लॉगिन">Sign In</span>`;
@@ -135,14 +271,54 @@
     authStepProfile?.classList.toggle('hidden', step !== 'profile');
   }
 
+  document.querySelectorAll('.auth-mode-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      authTab = btn.dataset.authTab || 'email';
+      document.querySelectorAll('.auth-mode-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      $('authEmailBox')?.classList.toggle('hidden', authTab !== 'email');
+      $('authPhoneBox')?.classList.toggle('hidden', authTab !== 'mobile');
+    });
+  });
+
+  async function renderProfileOrders() {
+    const box = $('profOrdersList');
+    if (!box) return;
+    let orders = loadOrders();
+    if (apiEnabled && sbSession?.access_token) {
+      box.innerHTML = '<small style="color:var(--text-muted)">Loading live orders...</small>';
+      try {
+        const res = await apiFetch('/api/orders?mine=1');
+        if (Array.isArray(res.orders) && res.orders.length) {
+          res.orders.forEach(upsertLocalOrder);
+          orders = res.orders;
+        }
+      } catch {}
+    }
+    box.innerHTML = orders.slice(0, 6).map((o) => `
+      <button type="button" class="prof-order-item" data-track-id="${escHtml(o.id)}">
+        <div>
+          <strong>#${escHtml(o.id)} · ${escHtml(o.shapeName)}</strong>
+          <small>${Number(o.qty || 0).toLocaleString('en-IN')} pcs · ₹${Number(o.total || 0).toLocaleString('en-IN')}</small>
+        </div>
+        <span class="mini-status-pill">${escHtml(STAGES[o.stageIndex]?.label || 'Confirmed')} →</span>
+      </button>
+    `).join('');
+    box.querySelectorAll('[data-track-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeOverlay(loginModal);
+        openTracker(btn.dataset.trackId);
+      });
+    });
+  }
+
   function openLoginModal() {
-    const user = loadUser();
+    const user = getActiveUser();
     if (user) {
       $('profName').textContent = user.name || 'Customer';
       $('profMeta').textContent = user.method === 'mobile'
-        ? `+91 ${user.phone} · Mobile OTP`
-        : `${user.email || ''} · ${user.method === 'google' ? 'Google' : 'Apple ID'}`;
-      $('profAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+        ? `+91 ${user.phone} · Mobile Demo`
+        : `${user.email || ''} · ${user.method === 'google' ? 'Google' : (user.method === 'apple' ? 'Apple ID' : 'Supabase Live')}`;
+      $('profAvatar').textContent = (user.name || user.email || 'U').charAt(0).toUpperCase();
       renderProfileOrders();
       showAuthStep('profile');
     } else {
@@ -151,31 +327,53 @@
     openOverlay(loginModal);
   }
 
-  function renderProfileOrders() {
-    const box = $('profOrdersList');
-    if (!box) return;
-    const orders = loadOrders();
-    box.innerHTML = orders.slice(0, 4).map(o => `
-      <button type="button" class="prof-order-item" data-track-id="${o.id}">
-        <div>
-          <strong>#${o.id} · ${o.shapeName}</strong>
-          <small>${o.qty.toLocaleString('en-IN')} pcs · ₹${o.total.toLocaleString('en-IN')}</small>
-        </div>
-        <span class="mini-status-pill">${STAGES[o.stageIndex]?.label || 'Confirmed'} →</span>
-      </button>
-    `).join('');
-    box.querySelectorAll('[data-track-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        closeOverlay(loginModal);
-        openTracker(btn.dataset.trackId);
-      });
-    });
-  }
-
   authNavBtn?.addEventListener('click', openLoginModal);
   $('closeLoginModal')?.addEventListener('click', () => closeOverlay(loginModal));
   loginModal?.addEventListener('click', (e) => { if (e.target === loginModal) closeOverlay(loginModal); });
 
+  // Live Supabase Email OTP / Magic Link
+  $('sendEmailOtpBtn')?.addEventListener('click', async () => {
+    const inp = $('loginEmailInput');
+    const errEl = $('loginEmailError');
+    const email = (inp?.value || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) {
+      errEl.textContent = 'Kripya sahi email address daalein.';
+      inp?.focus();
+      return;
+    }
+    if (!supabaseClient) {
+      errEl.textContent = 'Live Email OTP sirf Vercel site par active hai. Tab tak Mobile (Demo) use karein.';
+      return;
+    }
+    errEl.textContent = '';
+    const btn = $('sendEmailOtpBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending OTP...';
+    try {
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (error) throw error;
+      pendingEmail = email;
+      pendingOtpMode = 'email';
+      $('otpHeading').textContent = 'Check Your Email.';
+      $('otpSubText').innerHTML = `6-digit code ya magic link bheja gaya: <strong>${escHtml(email)}</strong>`;
+      $('emailOtpInputWrap')?.classList.remove('hidden');
+      $('mobileOtpRow')?.classList.add('hidden');
+      $('demoOtpHintRow')?.classList.add('hidden');
+      $('otpError').textContent = '';
+      showAuthStep('otp');
+      $('emailOtpCode')?.focus();
+    } catch (err) {
+      errEl.textContent = err?.message || 'Email OTP bhejne mein error aaya.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Live Email OTP / Link →';
+    }
+  });
+
+  // Demo Mobile OTP flow
   $('sendOtpBtn')?.addEventListener('click', () => {
     const inp = $('loginPhoneInput');
     const digits = (inp?.value || '').replace(/\D/g, '');
@@ -186,7 +384,13 @@
     }
     $('loginError').textContent = '';
     pendingPhone = digits.slice(-10);
-    $('otpSentPhone').textContent = `+91 ${pendingPhone}`;
+    pendingOtpMode = 'mobile';
+    $('otpHeading').textContent = 'Enter Demo OTP.';
+    $('otpSubText').innerHTML = `Demo login for <strong>+91 ${escHtml(pendingPhone)}</strong>`;
+    $('emailOtpInputWrap')?.classList.add('hidden');
+    $('mobileOtpRow')?.classList.remove('hidden');
+    $('demoOtpHintRow')?.classList.remove('hidden');
+    $('otpError').textContent = '';
     showAuthStep('otp');
     document.querySelector('.otp-box')?.focus();
   });
@@ -205,32 +409,164 @@
   $('fillDemoOtpBtn')?.addEventListener('click', () => {
     '123456'.split('').forEach((d, i) => { if (otpBoxes[i]) otpBoxes[i].value = d; });
   });
-  $('verifyOtpBtn')?.addEventListener('click', () => {
-    const code = Array.from(otpBoxes).map(b => b.value).join('');
-    if (code.length < 6) {
-      $('otpError').textContent = '6-digit demo OTP (123456) daalein.';
+
+  $('verifyOtpBtn')?.addEventListener('click', async () => {
+    const errEl = $('otpError');
+    if (pendingOtpMode === 'email' && supabaseClient) {
+      const token = ($('emailOtpCode')?.value || '').replace(/\s/g, '');
+      if (token.length < 6) {
+        errEl.textContent = 'Email mein aaya 6-digit code daalein (ya email link click karein).';
+        return;
+      }
+      errEl.textContent = '';
+      const btn = $('verifyOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: pendingEmail,
+          token,
+          type: 'email'
+        });
+        if (error) throw error;
+        sbSession = data?.session || sbSession;
+        renderAuthUI();
+        openLoginModal();
+      } catch (err) {
+        errEl.textContent = err?.message || 'OTP invalid ya expire ho gaya hai.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Sign In';
+      }
       return;
     }
-    $('otpError').textContent = '';
-    saveUser({ name: 'Abhi Buyer', phone: pendingPhone, method: 'mobile' });
+
+    const code = Array.from(otpBoxes).map((b) => b.value).join('');
+    if (code.length < 6) {
+      errEl.textContent = '6-digit demo OTP (123456) daalein.';
+      return;
+    }
+    errEl.textContent = '';
+    saveDemoUser({ name: 'Abhi Buyer', phone: pendingPhone, method: 'mobile' });
     openLoginModal();
   });
+
   $('backToAuthMain')?.addEventListener('click', () => showAuthStep('main'));
-  $('googleLoginBtn')?.addEventListener('click', () => {
-    saveUser({ name: 'Aarav Sharma', email: 'aarav.demo@gmail.com', method: 'google' });
+
+  $('googleLoginBtn')?.addEventListener('click', async () => {
+    const errEl = $('loginEmailError');
+    if (supabaseClient) {
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin }
+        });
+        if (error) throw error;
+        return;
+      } catch (err) {
+        if (errEl) {
+          authTab = 'email';
+          $('authEmailBox')?.classList.remove('hidden');
+          $('authPhoneBox')?.classList.add('hidden');
+          errEl.textContent = 'Google Sign-In ke liye Supabase Dashboard → Auth → Providers → Google enable karein (tab tak Email OTP live use karein).';
+        }
+        return;
+      }
+    }
+    saveDemoUser({ name: 'Aarav Sharma', email: 'aarav.demo@gmail.com', method: 'google' });
     openLoginModal();
   });
+
   $('appleLoginBtn')?.addEventListener('click', () => {
-    saveUser({ name: 'Vikram Singh', email: 'vikram.demo@icloud.com', method: 'apple' });
+    const errEl = $('loginEmailError');
+    if (apiEnabled && errEl) {
+      authTab = 'email';
+      $('authEmailBox')?.classList.remove('hidden');
+      $('authPhoneBox')?.classList.add('hidden');
+      errEl.textContent = 'Apple Sign-In ke liye paid Apple Developer account setup lagta hai. Email OTP live use karein.';
+      return;
+    }
+    saveDemoUser({ name: 'Vikram Singh', email: 'vikram.demo@icloud.com', method: 'apple' });
     openLoginModal();
   });
-  $('logoutBtn')?.addEventListener('click', () => {
-    saveUser(null);
+
+  $('logoutBtn')?.addEventListener('click', async () => {
+    if (supabaseClient && sbSession) {
+      try { await supabaseClient.auth.signOut(); } catch {}
+      sbSession = null;
+    }
+    saveDemoUser(null);
     showAuthStep('main');
   });
 
   // =========================================================
-  // 2. DELIVER NOW / SCHEDULE CHECKOUT DRAWER
+  // 2. RATE-LOCK / ESTIMATE LEADS (Live Supabase /api/leads)
+  // =========================================================
+  const rateLockToggleBtn = $('rateLockToggleBtn');
+  const rateLockForm = $('rateLockForm');
+
+  rateLockToggleBtn?.addEventListener('click', () => {
+    rateLockForm?.classList.toggle('hidden');
+    if (!rateLockForm?.classList.contains('hidden')) {
+      const user = getActiveUser();
+      if ($('rlName') && !$('rlName').value) $('rlName').value = ($('custName')?.value || user?.name || '').trim();
+      if ($('rlPhone') && !$('rlPhone').value && user?.phone) $('rlPhone').value = user.phone;
+      $('rlPhone')?.focus();
+    }
+  });
+
+  rateLockForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const snap = getCalcSnapshot();
+    const msgEl = $('rlMsg');
+    const name = ($('rlName')?.value || snap.custName || 'Customer').trim();
+    const phone = ($('rlPhone')?.value || '').replace(/\D/g, '').slice(-10);
+    if (phone.length < 10) {
+      msgEl.classList.remove('rl-msg-ok');
+      msgEl.textContent = 'Kripya sahi 10-digit mobile number daalein.';
+      return;
+    }
+    const btn = $('rlSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    msgEl.textContent = '';
+
+    try {
+      if (apiEnabled) {
+        await apiFetch('/api/leads', {
+          method: 'POST',
+          body: {
+            leadType: 'rate_lock',
+            name,
+            phone,
+            location: snap.custLoc || '813201',
+            shapeName: snap.shapeName,
+            qty: snap.qty,
+            colorMix: snap.colorMix,
+            notes: `Locked from calculator: ₹${snap.rate}/pc`
+          }
+        });
+        msgEl.classList.add('rl-msg-ok');
+        msgEl.textContent = `Rate locked (${snap.shapeName} · ${snap.qty.toLocaleString('en-IN')} pcs)! Hum jaldi call/WhatsApp karenge.`;
+      } else {
+        msgEl.classList.add('rl-msg-ok');
+        msgEl.textContent = 'Demo mode: live Vercel site par ye lead Supabase mein save hota hai.';
+      }
+      btn.textContent = 'Saved ✓';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Save Rate Lock';
+      }, 3000);
+    } catch (err) {
+      msgEl.classList.remove('rl-msg-ok');
+      msgEl.textContent = err?.message || 'Save nahi ho paya. WhatsApp 9204621153 par bhejein.';
+      btn.disabled = false;
+      btn.textContent = 'Save Rate Lock';
+    }
+  });
+
+  // =========================================================
+  // 3. DELIVER NOW / SCHEDULE CHECKOUT DRAWER (Live Supabase /api/orders)
   // =========================================================
   const deliverDrawer = $('deliverDrawer');
   let deliverSpeed = 'express';
@@ -244,7 +580,7 @@
     $('delQtyRate').textContent = `${snap.qty.toLocaleString('en-IN')} pcs × ₹${snap.rate}`;
     $('delColor').textContent = snap.colorMix;
     $('delTotal').textContent = `₹${snap.total.toLocaleString('en-IN')}`;
-    const user = loadUser();
+    const user = getActiveUser();
     if ($('delName') && !$('delName').value) $('delName').value = snap.custName || user?.name || '';
     if ($('delPhone') && !$('delPhone').value && user?.phone) $('delPhone').value = user.phone;
     if ($('delAddress') && !$('delAddress').value && snap.custLoc) $('delAddress').value = snap.custLoc;
@@ -296,28 +632,28 @@
     setInterval(update, 1000);
   })();
 
-  document.querySelectorAll('[data-open-deliver]').forEach(btn => btn.addEventListener('click', openDeliverDrawer));
+  document.querySelectorAll('[data-open-deliver]').forEach((btn) => btn.addEventListener('click', openDeliverDrawer));
   $('closeDeliverDrawer')?.addEventListener('click', () => closeOverlay(deliverDrawer));
   deliverDrawer?.addEventListener('click', (e) => { if (e.target === deliverDrawer) closeOverlay(deliverDrawer); });
 
-  document.querySelectorAll('.del-speed-card').forEach(card => {
+  document.querySelectorAll('.del-speed-card').forEach((card) => {
     card.addEventListener('click', () => {
-      document.querySelectorAll('.del-speed-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.del-speed-card').forEach((c) => c.classList.remove('active'));
       card.classList.add('active');
       deliverSpeed = card.dataset.speed;
       $('scheduleFields')?.classList.toggle('hidden', deliverSpeed !== 'schedule');
     });
   });
-  document.querySelectorAll('.access-chip').forEach(chip => {
+  document.querySelectorAll('.access-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('.access-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.access-chip').forEach((c) => c.classList.remove('active'));
       chip.classList.add('active');
       siteAccess = chip.dataset.access;
     });
   });
-  document.querySelectorAll('.pay-chip').forEach(chip => {
+  document.querySelectorAll('.pay-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('.pay-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.pay-chip').forEach((c) => c.classList.remove('active'));
       chip.classList.add('active');
       payMode = chip.dataset.pay;
     });
@@ -326,57 +662,89 @@
   const dateInp = $('delDate');
   if (dateInp) dateInp.value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
-  $('placeOrderForm')?.addEventListener('submit', (e) => {
+  $('placeOrderForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const snap = getCalcSnapshot();
     const name = ($('delName')?.value || 'Customer').trim();
-    const phone = ($('delPhone')?.value || '').trim();
+    const phoneDigits = ($('delPhone')?.value || '').replace(/\D/g, '').slice(-10);
     const addr = ($('delAddress')?.value || '').trim();
-    const pin = ($('delPincode')?.value || '').trim();
-    if (!addr || !phone) {
-      $('delError').textContent = 'Kripya mobile number aur delivery address/gali daalein.';
+    const pin = ($('delPincode')?.value || '813201').trim();
+    const errEl = $('delError');
+    if (!addr || phoneDigits.length < 10) {
+      errEl.textContent = 'Kripya sahi 10-digit mobile number aur delivery address/gali daalein.';
       return;
     }
-    $('delError').textContent = '';
+    errEl.textContent = '';
 
-    const orderId = `ATB-${Math.floor(1050 + Math.random() * 8900)}`;
     const slotText = deliverSpeed === 'express'
       ? 'Deliver Now (Same-Day / Express)'
       : `${$('delDate')?.value || 'Tomorrow'} · ${$('delSlot')?.value || 'Morning (8–11 AM)'}`;
 
-    const order = {
-      id: orderId,
-      createdAt: `Today, ${getNowTime()}`,
-      shapeName: snap.shapeName,
-      tier: snap.tier,
-      rate: snap.rate,
-      qty: snap.qty,
-      total: snap.total,
-      colorMix: snap.colorMix,
-      speed: deliverSpeed,
-      slotText,
-      address: addr,
-      pincode: pin || '—',
-      access: siteAccess,
-      payment: payMode,
-      customerName: name,
-      customerPhone: phone,
-      driverName: 'Ramesh Yadav',
-      vehicle: 'Tractor Trolley · JH-01-4821',
-      stageIndex: 0,
-      truckProgress: 0.04,
-      timestamps: [getNowTime(), 'Pending', 'Pending', 'Pending']
-    };
+    const submitBtn = $('placeOrderForm').querySelector('button[type="submit"]');
+    const oldBtnText = submitBtn?.textContent;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Booking Order...'; }
 
-    const list = loadOrders();
-    list.unshift(order);
-    saveOrders(list);
-    closeOverlay(deliverDrawer);
-    openTracker(order.id, true);
+    try {
+      let order;
+      if (apiEnabled) {
+        const res = await apiFetch('/api/orders', {
+          method: 'POST',
+          body: {
+            customerName: name,
+            customerPhone: phoneDigits,
+            address: addr,
+            pincode: pin,
+            shapeName: snap.shapeName,
+            qty: snap.qty,
+            colorMix: snap.colorMix,
+            speed: deliverSpeed,
+            slotText,
+            access: siteAccess,
+            payment: payMode
+          }
+        });
+        order = res.order;
+        saveTrackKey(order.id, phoneDigits.slice(-4));
+        activeTrackPhone4 = phoneDigits.slice(-4);
+      } else {
+        order = {
+          id: `ATB-${Math.floor(1050 + Math.random() * 8900)}`,
+          createdAt: `Today, ${getNowTime()}`,
+          shapeName: snap.shapeName,
+          tier: snap.tier,
+          rate: snap.rate,
+          qty: snap.qty,
+          total: snap.total,
+          colorMix: snap.colorMix,
+          speed: deliverSpeed,
+          slotText,
+          address: addr,
+          pincode: pin || '813201',
+          access: siteAccess,
+          payment: payMode,
+          customerName: name,
+          customerPhone: phoneDigits,
+          driverName: 'Ramesh Yadav',
+          vehicle: 'Tractor Trolley · BR-08-4821',
+          stageIndex: 0,
+          truckProgress: 0.04,
+          timestamps: [getNowTime(), 'Pending', 'Pending', 'Pending'],
+          isDemo: false
+        };
+      }
+
+      upsertLocalOrder(order);
+      closeOverlay(deliverDrawer);
+      openTracker(order.id, true);
+    } catch (err) {
+      errEl.textContent = err?.message || 'Order save nahi ho paya. Dobara try karein ya WhatsApp 9204621153 par bhejein.';
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
+    }
   });
 
   // =========================================================
-  // 3. REAL LEAFLET DARK-MAP LIVE TRACKING (Uber Black Style)
+  // 4. REAL LEAFLET DARK-MAP LIVE TRACKING + OWNER PIN CONSOLE
   // =========================================================
   const trackModal = $('trackModal');
   let activeOrderId = 'ATB-1042';
@@ -387,7 +755,6 @@
   let simRaf = null;
   let simActive = false;
 
-  // Compute cumulative distances along ROUTE_COORDS for silky interpolation
   function haversine(a, b) {
     const R = 6371;
     const dLat = (b[0] - a[0]) * Math.PI / 180;
@@ -437,7 +804,6 @@
       zoomAnimation: true
     });
 
-    // Clean zero-API-key ArcGIS World Dark Gray Canvas (Uber Black aesthetic, zero watermarks!)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16
     }).addTo(map);
@@ -446,7 +812,6 @@
       opacity: 0.72
     }).addTo(map);
 
-    // Subtle dashed upcoming route
     L.polyline(ROUTE_COORDS, {
       color: '#ECEAE4',
       weight: 3,
@@ -455,7 +820,6 @@
       lineCap: 'round'
     }).addTo(map);
 
-    // Ambient orange glow halo behind active route
     haloLine = L.polyline([ROUTE_COORDS[0]], {
       color: '#FF7034',
       weight: 14,
@@ -464,7 +828,6 @@
       lineJoin: 'round'
     }).addTo(map);
 
-    // Razor-sharp active orange completed route
     completedLine = L.polyline([ROUTE_COORDS[0]], {
       color: '#FF7A3D',
       weight: 4,
@@ -473,7 +836,6 @@
       lineJoin: 'round'
     }).addTo(map);
 
-    // Origin beacon: Abhi Plant
     const plantIcon = L.divIcon({
       className: 'map-beacon-wrap',
       html: `<div class="beacon-plant"><span></span></div><div class="beacon-lbl">PIPRA · 813201</div>`,
@@ -482,7 +844,6 @@
     });
     L.marker(ROUTE_COORDS[0], { icon: plantIcon, interactive: false }).addTo(map);
 
-    // Destination beacon: Customer Site
     const destIcon = L.divIcon({
       className: 'map-beacon-wrap',
       html: `<div class="beacon-dest"><span></span><i></i></div><div class="beacon-lbl dest" id="leafletDestLbl">SITE</div>`,
@@ -491,7 +852,6 @@
     });
     L.marker(ROUTE_COORDS[ROUTE_COORDS.length - 1], { icon: destIcon, interactive: false }).addTo(map);
 
-    // Minimalist Apple Find-My / Uber Black precision puck (NO cartoon truck!)
     const puckIcon = L.divIcon({
       className: 'map-puck-wrap',
       html: `<div class="nav-puck" id="navPuckInner"><div class="nav-puck-ring"></div><div class="nav-puck-core"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2L20 20L12 16L4 20L12 2Z"/></svg></div></div>`,
@@ -505,12 +865,26 @@
 
   function fitRouteBounds() {
     if (!map) return;
-    map.fitBounds(L.latLngBounds(ROUTE_COORDS), { padding: [58, 58], maxZoom: 15, animate: true });
+    const order = getOrderById(activeOrderId);
+    const pts = ROUTE_COORDS.slice();
+    if (order && Number.isFinite(order.driverLat) && Number.isFinite(order.driverLng)) {
+      pts.push([order.driverLat, order.driverLng]);
+    }
+    map.fitBounds(L.latLngBounds(pts), { padding: [58, 58], maxZoom: 15, animate: true });
   }
 
-  function positionVehicleAt(t) {
-    const sample = sampleRoute(t);
+  function positionVehicleAt(t, realLat = null, realLng = null) {
     if (!map || !vehicleMarker) return;
+    if (Number.isFinite(realLat) && Number.isFinite(realLng) && !simActive) {
+      vehicleMarker.setLatLng([realLat, realLng]);
+      completedLine.setLatLngs([ROUTE_COORDS[0], [realLat, realLng]]);
+      haloLine.setLatLngs([ROUTE_COORDS[0], [realLat, realLng]]);
+      const distKm = haversine([realLat, realLng], ROUTE_COORDS[ROUTE_COORDS.length - 1]);
+      const distEl = $('trkDistLabel');
+      if (distEl) distEl.textContent = distKm < 0.15 ? 'Near site' : `${distKm.toFixed(1)} km (Live GPS)`;
+      return;
+    }
+    const sample = sampleRoute(t);
     vehicleMarker.setLatLng(sample.point);
     completedLine.setLatLngs(sample.partial);
     haloLine.setLatLngs(sample.partial);
@@ -527,24 +901,26 @@
     if (etaEl && simActive) etaEl.textContent = t >= 0.99 ? 'Arrived' : `${etaMin} min`;
   }
 
-  function updateOrderMut(id, updater) {
+  function updateOrderMutLocal(id, updater) {
     const list = loadOrders();
-    const idx = list.findIndex(o => o.id === id);
+    const idx = list.findIndex((o) => o.id === id);
     if (idx === -1) return null;
     updater(list[idx]);
     saveOrders(list);
+    liveOrdersCache[id] = list[idx];
     return list[idx];
   }
 
   function renderTracker(justPlaced = false) {
     const list = loadOrders();
-    const order = list.find(o => o.id === activeOrderId) || list[0];
+    const order = getOrderById(activeOrderId) || list[0];
     if (!order) return;
     activeOrderId = order.id;
 
     const sel = $('trackOrderSelect');
     if (sel) {
-      sel.innerHTML = list.map(o => `<option value="${o.id}" ${o.id === order.id ? 'selected' : ''}>#${o.id} — ${o.shapeName} (${o.qty} pcs)</option>`).join('');
+      const merged = ownerPin && ownerOrdersCache.length ? ownerOrdersCache : list;
+      sel.innerHTML = merged.map((o) => `<option value="${escHtml(o.id)}" ${o.id === order.id ? 'selected' : ''}>#${escHtml(o.id)} — ${escHtml(o.shapeName)} (${Number(o.qty || 0)} pcs)</option>`).join('');
     }
 
     const st = STAGES[order.stageIndex] || STAGES[0];
@@ -555,23 +931,23 @@
     $('trkEtaSub').textContent = order.stageIndex === 3
       ? 'Blocks delivered safely at your site'
       : `${order.slotText} · ${order.address}`;
-    $('trkBarFill').style.width = `${Math.max(6, Math.round(order.truckProgress * 100))}%`;
+    $('trkBarFill').style.width = `${Math.max(6, Math.round(Number(order.truckProgress || 0.04) * 100))}%`;
     $('trkJustPlaced').classList.toggle('hidden', !justPlaced);
 
     $('trkItemLine').textContent = `${order.shapeName} (${order.colorMix})`;
-    $('trkAmountLine').textContent = `${order.qty.toLocaleString('en-IN')} pcs · ₹${order.total.toLocaleString('en-IN')}`;
-    $('trkDriverName').textContent = order.driverName;
-    $('trkVehicle').textContent = order.vehicle;
+    $('trkAmountLine').textContent = `${Number(order.qty || 0).toLocaleString('en-IN')} pcs · ₹${Number(order.total || 0).toLocaleString('en-IN')}`;
+    $('trkDriverName').textContent = order.driverName || 'Ramesh Yadav';
+    $('trkVehicle').textContent = order.vehicle || 'Tractor Trolley · BR-08-4821';
 
     const destLbl = $('leafletDestLbl');
-    if (destLbl) destLbl.textContent = (order.address || 'SITE').slice(0, 16).toUpperCase();
+    if (destLbl) destLbl.textContent = String(order.address || 'SITE').slice(0, 16).toUpperCase();
 
     const waText = [
       `Namaste Abhi Tile and Blocks!`,
       `Mera Deliver Now order confirm karein:`,
       `• Order ID: #${order.id}`,
       `• Block: ${order.shapeName} (${order.colorMix})`,
-      `• Qty: ${order.qty.toLocaleString('en-IN')} pcs × ₹${order.rate} = ₹${order.total.toLocaleString('en-IN')}`,
+      `• Qty: ${Number(order.qty || 0).toLocaleString('en-IN')} pcs × ₹${order.rate} = ₹${Number(order.total || 0).toLocaleString('en-IN')}`,
       `• Delivery: ${order.slotText}`,
       `• Address: ${order.address} (PIN: ${order.pincode})`,
       `• Site Access: ${order.access}`,
@@ -587,28 +963,54 @@
         <div class="tl-step ${cls}">
           <span class="tl-dot"></span>
           <div class="tl-content">
-            <strong>${s.label}</strong>
-            <small>${s.sub}</small>
+            <strong>${escHtml(s.label)}</strong>
+            <small>${escHtml(s.sub)}</small>
           </div>
-          <span class="tl-time">${order.timestamps?.[i] || (i <= order.stageIndex ? 'Live' : '—')}</span>
+          <span class="tl-time">${escHtml(order.timestamps?.[i] || (i <= order.stageIndex ? 'Live' : '—'))}</span>
         </div>
       `;
     }).join('');
 
-    document.querySelectorAll('.owner-stage-btn').forEach(b => {
+    document.querySelectorAll('.owner-stage-btn').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.stage) === order.stageIndex);
     });
 
-    positionVehicleAt(order.truckProgress);
+    positionVehicleAt(Number(order.truckProgress || 0.04), order.driverLat, order.driverLng);
+  }
+
+  async function refreshTrackedOrder() {
+    if (!apiEnabled || !activeOrderId || simActive) return;
+    const savedKeys = loadTrackKeys();
+    const phone4 = activeTrackPhone4 || savedKeys[activeOrderId] || '';
+    try {
+      const qs = new URLSearchParams({ code: activeOrderId });
+      if (phone4) qs.set('phone', phone4);
+      const data = await apiFetch(`/api/orders?${qs.toString()}`);
+      if (data?.order) {
+        upsertLocalOrder(data.order);
+        renderTracker(false);
+      }
+    } catch {}
+  }
+
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+  function startPolling() {
+    stopPolling();
+    if (!apiEnabled) return;
+    refreshTrackedOrder();
+    pollTimer = setInterval(refreshTrackedOrder, 5000);
   }
 
   function openTracker(orderId, justPlaced = false) {
-    if (orderId) activeOrderId = orderId;
+    if (orderId) activeOrderId = String(orderId).toUpperCase().replace(/^#/, '');
     else activeOrderId = loadOrders()[0]?.id || 'ATB-1042';
     openOverlay(trackModal);
     initLeafletMap();
     renderTracker(justPlaced);
-    // Reset side scroll to top cleanly & ensure Leaflet fills container crisply
+    syncOwnerPanelUI();
+    startPolling();
     const sidePane = $('trackerSidePane');
     if (sidePane) sidePane.scrollTop = 0;
     setTimeout(() => {
@@ -620,34 +1022,209 @@
   }
   window.openTracker = openTracker;
 
-  document.querySelectorAll('[data-open-track]').forEach(btn => btn.addEventListener('click', () => openTracker()));
-  $('closeTrackModal')?.addEventListener('click', () => { stopSim(); closeOverlay(trackModal); });
-  trackModal?.addEventListener('click', (e) => { if (e.target === trackModal) { stopSim(); closeOverlay(trackModal); } });
+  document.querySelectorAll('[data-open-track]').forEach((btn) => btn.addEventListener('click', () => openTracker()));
+  $('closeTrackModal')?.addEventListener('click', () => { stopSim(); stopPolling(); stopDriverGps(); closeOverlay(trackModal); });
+  trackModal?.addEventListener('click', (e) => { if (e.target === trackModal) { stopSim(); stopPolling(); stopDriverGps(); closeOverlay(trackModal); } });
   $('recenterMapBtn')?.addEventListener('click', fitRouteBounds);
+
+  // Customer Order ID Lookup Form
+  $('trkLookupForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msgEl = $('trkLookupMsg');
+    const code = ($('trkSearchCode')?.value || '').trim().toUpperCase().replace(/^#/, '');
+    const phone4 = ($('trkSearchPhone4')?.value || '').replace(/\D/g, '').slice(-4);
+    if (!code) {
+      msgEl.textContent = 'Order ID daalein (e.g. ATB-1042).';
+      return;
+    }
+    msgEl.textContent = '';
+    if (!apiEnabled) {
+      activeOrderId = code;
+      renderTracker(false);
+      return;
+    }
+    try {
+      const qs = new URLSearchParams({ code });
+      if (phone4) qs.set('phone', phone4);
+      const res = await apiFetch(`/api/orders?${qs.toString()}`);
+      if (res?.order) {
+        activeOrderId = res.order.id;
+        activeTrackPhone4 = phone4;
+        if (phone4) saveTrackKey(res.order.id, phone4);
+        upsertLocalOrder(res.order);
+        renderTracker(false);
+        fitRouteBounds();
+        msgEl.textContent = '';
+      }
+    } catch (err) {
+      msgEl.textContent = err?.message || 'Order nahi mila.';
+    }
+  });
 
   $('trackOrderSelect')?.addEventListener('change', (e) => {
     activeOrderId = e.target.value;
+    activeTrackPhone4 = loadTrackKeys()[activeOrderId] || '';
     stopSim();
     renderTracker(false);
     fitRouteBounds();
+    refreshTrackedOrder();
   });
 
-  document.querySelectorAll('.trk-tab').forEach(tab => {
+  document.querySelectorAll('.trk-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.trk-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.trk-tab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       const mode = tab.dataset.mode;
       $('trkCustomerPane')?.classList.toggle('hidden', mode !== 'customer');
       $('trkOwnerPane')?.classList.toggle('hidden', mode !== 'owner');
+      if (mode === 'owner') syncOwnerPanelUI();
     });
   });
 
-  document.querySelectorAll('.owner-stage-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+  // ---------------- Owner / Driver Live PIN Console ----------------
+  async function fetchOwnerData() {
+    if (!ownerPin || !apiEnabled) return false;
+    const data = await apiFetch('/api/owner', {
+      method: 'POST',
+      headers: { 'x-owner-pin': ownerPin },
+      body: { action: 'list' }
+    });
+    ownerOrdersCache = data.orders || [];
+    ownerLeadsCache = data.leads || [];
+    ownerOrdersCache.forEach(upsertLocalOrder);
+    renderOwnerLists();
+    renderTracker(false);
+    return true;
+  }
+
+  function renderOwnerLists() {
+    const sel = $('ownerOrderSelect');
+    if (sel) {
+      const list = ownerOrdersCache.length ? ownerOrdersCache : loadOrders();
+      sel.innerHTML = list.map((o) => `<option value="${escHtml(o.id)}" ${o.id === activeOrderId ? 'selected' : ''}>#${escHtml(o.id)} · ${escHtml(o.customerName)} (${Number(o.qty || 0)} pcs)</option>`).join('');
+    }
+    const countEl = $('ownerLeadsCount');
+    if (countEl) countEl.textContent = String(ownerLeadsCache.length);
+    const box = $('ownerLeadsList');
+    if (!box) return;
+    if (!ownerLeadsCache.length) {
+      box.innerHTML = '<small style="color:var(--text-muted)">Abhi koi Rate-Lock lead nahi aayi hai.</small>';
+      return;
+    }
+    box.innerHTML = ownerLeadsCache.slice(0, 20).map((l) => {
+      const wa = `https://wa.me/91${encodeURIComponent(String(l.phone || '').slice(-10))}?text=${encodeURIComponent(`Namaste ${l.name || ''}, Abhi Tile and Blocks se call back (${l.shapeName || 'Paver Block'}).`)}`;
+      return `
+        <div class="lead-card">
+          <div class="lead-card-top">
+            <strong>${escHtml(l.name)} · ${escHtml(l.phone)}</strong>
+            <span class="lead-status-pill ${escHtml(l.status)}">${escHtml(l.status)}</span>
+          </div>
+          <small>${escHtml(l.shapeName || 'General')} · ${l.qty ? `${Number(l.qty).toLocaleString('en-IN')} pcs` : ''} ${l.estimatedTotal ? `· ₹${Number(l.estimatedTotal).toLocaleString('en-IN')}` : ''} · ${escHtml(l.location || '813201')}</small>
+          <div class="lead-actions">
+            <a href="tel:+91${escHtml(String(l.phone || '').slice(-10))}">Call</a>
+            <a href="${wa}" target="_blank" rel="noopener" class="wa">WhatsApp</a>
+            ${l.status === 'new' ? `<button type="button" data-lead-done="${escHtml(l.id)}">Mark Contacted</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+    box.querySelectorAll('[data-lead-done]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await apiFetch('/api/owner', {
+            method: 'POST',
+            headers: { 'x-owner-pin': ownerPin },
+            body: { action: 'update_lead_status', leadId: btn.dataset.leadDone, status: 'contacted' }
+          });
+          fetchOwnerData();
+        } catch {}
+      });
+    });
+  }
+
+  function syncOwnerPanelUI() {
+    const gate = $('ownerPinGate');
+    const controls = $('ownerControls');
+    if (!apiEnabled) {
+      gate?.classList.add('hidden');
+      controls?.classList.remove('hidden');
+      renderOwnerLists();
+      return;
+    }
+    if (ownerPin) {
+      gate?.classList.add('hidden');
+      controls?.classList.remove('hidden');
+      fetchOwnerData().catch(() => {
+        ownerPin = '';
+        sessionStorage.removeItem(STORAGE_OWNER_PIN);
+        gate?.classList.remove('hidden');
+        controls?.classList.add('hidden');
+      });
+    } else {
+      gate?.classList.remove('hidden');
+      controls?.classList.add('hidden');
+    }
+  }
+
+  $('ownerPinForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('ownerPinErr');
+    const val = ($('ownerPinInput')?.value || '').trim();
+    if (!val) { errEl.textContent = 'Owner PIN daalein.'; return; }
+    errEl.textContent = '';
+    ownerPin = val;
+    try {
+      await fetchOwnerData();
+      sessionStorage.setItem(STORAGE_OWNER_PIN, ownerPin);
+      $('ownerPinInput').value = '';
+      syncOwnerPanelUI();
+    } catch (err) {
+      ownerPin = '';
+      sessionStorage.removeItem(STORAGE_OWNER_PIN);
+      errEl.textContent = err?.status === 401 ? 'Galat PIN. Dobara check karein.' : 'Owner panel load nahi ho paya.';
+    }
+  });
+
+  $('ownerLockBtn')?.addEventListener('click', () => {
+    ownerPin = '';
+    sessionStorage.removeItem(STORAGE_OWNER_PIN);
+    stopDriverGps();
+    syncOwnerPanelUI();
+  });
+
+  $('ownerRefreshBtn')?.addEventListener('click', () => { fetchOwnerData().catch(() => {}); });
+
+  $('ownerOrderSelect')?.addEventListener('change', (e) => {
+    activeOrderId = e.target.value;
+    renderTracker(false);
+    fitRouteBounds();
+  });
+
+  document.querySelectorAll('.owner-stage-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
       stopSim();
       const stIdx = Number(btn.dataset.stage);
       const st = STAGES[stIdx];
-      updateOrderMut(activeOrderId, (o) => {
+      if (apiEnabled && ownerPin) {
+        try {
+          const res = await apiFetch('/api/owner', {
+            method: 'POST',
+            headers: { 'x-owner-pin': ownerPin },
+            body: { action: 'update_stage', orderCode: activeOrderId, stageIndex: stIdx }
+          });
+          if (res?.order) {
+            upsertLocalOrder(res.order);
+            const idx = ownerOrdersCache.findIndex((o) => o.id === res.order.id);
+            if (idx >= 0) ownerOrdersCache[idx] = res.order;
+            renderTracker(false);
+            return;
+          }
+        } catch (err) {
+          alert(err?.message || 'Stage update fail hua.');
+          return;
+        }
+      }
+      updateOrderMutLocal(activeOrderId, (o) => {
         o.stageIndex = stIdx;
         o.truckProgress = st.progress;
         if (!Array.isArray(o.timestamps)) o.timestamps = ['—', '—', '—', '—'];
@@ -657,6 +1234,64 @@
       });
       renderTracker(false);
     });
+  });
+
+  // Live Driver Phone GPS (continuous watchPosition -> Supabase)
+  function stopDriverGps() {
+    if (gpsWatchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+    const btn = $('driverRealGpsBtn');
+    if (btn) btn.textContent = 'Start Live GPS Sharing';
+  }
+
+  $('driverRealGpsBtn')?.addEventListener('click', () => {
+    const out = $('driverGpsOut');
+    const btn = $('driverRealGpsBtn');
+    if (gpsWatchId !== null) {
+      stopDriverGps();
+      if (out) out.textContent = 'Live GPS sharing band kar di gayi.';
+      return;
+    }
+    if (!navigator.geolocation) {
+      out.textContent = 'Is browser mein GPS supported nahi hai.';
+      return;
+    }
+    out.textContent = 'GPS location li ja rahi hai...';
+    btn.textContent = 'Stop Live GPS Sharing';
+    gpsWatchId = navigator.geolocation.watchPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (map) map.flyTo([lat, lng], 15, { duration: 1.0 });
+        const now = Date.now();
+        if (apiEnabled && ownerPin && now - lastGpsSentAt >= 4500) {
+          lastGpsSentAt = now;
+          try {
+            const res = await apiFetch('/api/owner', {
+              method: 'POST',
+              headers: { 'x-owner-pin': ownerPin },
+              body: { action: 'update_gps', orderCode: activeOrderId, lat, lng }
+            });
+            if (res?.order) {
+              upsertLocalOrder(res.order);
+              renderTracker(false);
+            }
+            out.textContent = `Live GPS Broadcasting (#${activeOrderId}): ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          } catch {
+            out.textContent = `GPS mila (${lat.toFixed(4)}, ${lng.toFixed(4)}) par sync fail hua.`;
+          }
+        } else if (!apiEnabled) {
+          out.textContent = `Local GPS Preview: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        }
+      },
+      () => {
+        stopDriverGps();
+        out.textContent = 'GPS permission denied ya unavailable. Simulate Live GPS try karein.';
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
   });
 
   // Silky 60fps Live GPS Simulation via requestAnimationFrame
@@ -673,15 +1308,8 @@
     const btn = $('simGpsBtn');
     if (btn) btn.querySelector('span').textContent = 'Pause Simulation';
 
-    const order = loadOrders().find(o => o.id === activeOrderId);
-    let startProg = (order && order.truckProgress < 0.96) ? Math.max(0.08, order.truckProgress) : 0.08;
-    updateOrderMut(activeOrderId, (o) => {
-      o.stageIndex = 2;
-      o.truckProgress = startProg;
-      if (Array.isArray(o.timestamps) && startProg <= 0.1) o.timestamps[3] = 'Pending';
-    });
-    renderTracker(false);
-
+    const order = getOrderById(activeOrderId);
+    const startProg = (order && Number(order.truckProgress) < 0.96) ? Math.max(0.08, Number(order.truckProgress)) : 0.08;
     const startTime = performance.now();
     const durationMs = 11000 * (1 - startProg);
 
@@ -693,15 +1321,10 @@
       $('trkBarFill').style.width = `${Math.round(p * 100)}%`;
 
       if (frac >= 1) {
-        updateOrderMut(activeOrderId, (o) => {
-          o.stageIndex = 3;
-          o.truckProgress = 1;
-          o.timestamps[3] = getNowTime();
-        });
         stopSim();
         const b = $('simGpsBtn');
         if (b) b.querySelector('span').textContent = 'Replay Live GPS';
-        renderTracker(false);
+        positionVehicleAt(1);
         return;
       }
       simRaf = requestAnimationFrame(step);
@@ -709,32 +1332,13 @@
     simRaf = requestAnimationFrame(step);
   });
 
-  $('driverRealGpsBtn')?.addEventListener('click', () => {
-    const out = $('driverGpsOut');
-    if (!navigator.geolocation) {
-      out.textContent = 'Is browser mein GPS supported nahi hai.';
-      return;
-    }
-    out.textContent = 'GPS location li ja rahi hai...';
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        out.textContent = `Live GPS Connected: ${lat.toFixed(5)}, ${lng.toFixed(5)} (Map centered on your real position!)`;
-        if (map) map.flyTo([lat, lng], 15, { duration: 1.2 });
-      },
-      () => {
-        out.textContent = 'GPS permission denied ya unavailable. Simulate Live GPS try karein.';
-      },
-      { timeout: 6000 }
-    );
-  });
-
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeOverlay(loginModal);
       closeOverlay(deliverDrawer);
       stopSim();
+      stopPolling();
+      stopDriverGps();
       closeOverlay(trackModal);
     }
   });
@@ -785,5 +1389,6 @@
   });
 
   renderAuthUI();
+  initBackend();
   setTimeout(initPlantMiniMap, 200);
 })();

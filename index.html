@@ -195,7 +195,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/lib/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <link rel="stylesheet" href="motion.css?v=4" />
 </head>
 <body>
@@ -893,6 +893,19 @@
               <span data-en="Send Estimate on WhatsApp" data-hi="व्हाट्सएप पर ऑर्डर भेजें">Send Estimate on WhatsApp</span>
             </a>
 
+            <div class="rl-inline-wrap">
+              <button type="button" class="glass-btn full" id="rateLockToggleBtn">Lock Today's Rate / Save Estimate</button>
+              <form id="rateLockForm" class="rl-inline-form hidden">
+                <small class="rl-hint">Aaj ka rate 15 din tak save karein — hum call / WhatsApp par confirm karenge.</small>
+                <div class="rl-field-row">
+                  <input type="text" id="rlName" class="text-field" placeholder="Aapka Naam" maxlength="80" />
+                  <input type="tel" id="rlPhone" class="text-field" placeholder="10-digit Mobile *" maxlength="10" />
+                </div>
+                <button type="submit" class="glow-cta full btn-sm" id="rlSubmitBtn">Save Rate Lock</button>
+                <p class="form-err" id="rlMsg"></p>
+              </form>
+            </div>
+
             <div class="sum-sub-actions">
               <button type="button" class="btn-text" id="copyEstimateBtn" data-en="Copy Estimate Text" data-hi="हिसाब कॉपी करें">Copy Estimate Text</button>
               <a href="tel:+919204621153" class="btn-text">Call: 92046 21153</a>
@@ -1133,14 +1146,26 @@
           <p>Order track karne, saved estimates dekhne aur fast checkout ke liye sign in karein. Browse bina login ke bhi open hai.</p>
         </div>
 
-        <div class="auth-phone-box">
+        <div class="auth-mode-tabs" role="tablist">
+          <button type="button" class="auth-mode-tab active" data-auth-tab="email">Email OTP (Live)</button>
+          <button type="button" class="auth-mode-tab" data-auth-tab="mobile">Mobile (Demo)</button>
+        </div>
+
+        <div id="authEmailBox" class="auth-phone-box">
+          <label class="calc-label" for="loginEmailInput">Email Address (Free Supabase OTP)</label>
+          <input type="email" id="loginEmailInput" class="text-field" placeholder="you@example.com" autocomplete="email" />
+          <p class="form-err" id="loginEmailError"></p>
+          <button type="button" class="glow-cta full" id="sendEmailOtpBtn">Send Live Email OTP / Link →</button>
+        </div>
+
+        <div id="authPhoneBox" class="auth-phone-box hidden">
           <label class="calc-label" for="loginPhoneInput">Mobile Number (+91)</label>
           <div class="phone-input-wrap">
             <span class="phone-prefix">🇮🇳 +91</span>
             <input type="tel" id="loginPhoneInput" maxlength="10" placeholder="92046 21153" />
           </div>
           <p class="form-err" id="loginError"></p>
-          <button type="button" class="glow-cta full" id="sendOtpBtn">Continue with Mobile OTP →</button>
+          <button type="button" class="glow-cta full" id="sendOtpBtn">Continue with Demo OTP →</button>
         </div>
 
         <div class="auth-divider"><span>or continue with</span></div>
@@ -1156,21 +1181,24 @@
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M16.36 12.7c.02 2.58 2.26 3.44 2.28 3.45-.02.06-.36 1.22-1.18 2.42-.71 1.04-1.45 2.08-2.61 2.1-1.14.02-1.5-.67-2.8-.67-1.3 0-1.7.65-2.78.69-1.12.04-1.97-1.12-2.69-2.16-1.46-2.11-2.58-5.96-1.08-8.57.74-1.29 2.07-2.11 3.52-2.13 1.1-.02 2.13.74 2.8.74.67 0 1.93-.92 3.25-.78.55.02 2.11.22 3.11 1.68-.08.05-1.85 1.08-1.82 3.23zM14.2 6.84c.6-.72 1-1.73.89-2.74-.86.03-1.91.57-2.52 1.3-.55.64-1.03 1.66-.9 2.65.96.07 1.94-.49 2.53-1.21z"/>
             </svg>
-            <span>Continue with Apple</span>
+            <span>Continue with Apple (Setup Required)</span>
           </button>
         </div>
 
-        <p class="auth-demo-note">Preview Mode: Real OTP/OAuth chalu karne ke liye free Firebase Auth ya Supabase Auth connect hoga.</p>
+        <p class="auth-demo-note" id="authModeNote">Live Supabase Auth connected: Email OTP works live. Phone SMS OTP needs Twilio/Msg91 (demo OTP: 123456). Google OAuth requires enabling provider in Supabase Dashboard.</p>
       </div>
 
-      <!-- Step 2: 6-Digit OTP -->
+      <!-- Step 2: 6-Digit OTP (Email Live or Mobile Demo) -->
       <div id="authStepOtp" class="hidden">
-        <button type="button" class="btn-text" id="backToAuthMain">← Change Number</button>
+        <button type="button" class="btn-text" id="backToAuthMain">← Back</button>
         <div class="auth-head" style="margin-top:14px">
-          <h3>Enter OTP.</h3>
-          <p>Sent to <strong id="otpSentPhone">+91 9204621153</strong></p>
+          <h3 id="otpHeading">Enter OTP.</h3>
+          <p id="otpSubText">Sent to <strong id="otpSentPhone">+91 9204621153</strong></p>
         </div>
-        <div class="otp-row">
+        <div id="emailOtpInputWrap" class="hidden">
+          <input type="text" id="emailOtpCode" class="text-field" inputmode="numeric" maxlength="8" placeholder="6-digit code from email" />
+        </div>
+        <div class="otp-row" id="mobileOtpRow">
           <input class="otp-box" maxlength="1" inputmode="numeric" />
           <input class="otp-box" maxlength="1" inputmode="numeric" />
           <input class="otp-box" maxlength="1" inputmode="numeric" />
@@ -1179,7 +1207,7 @@
           <input class="otp-box" maxlength="1" inputmode="numeric" />
         </div>
         <p class="form-err" id="otpError"></p>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div id="demoOtpHintRow" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <small style="color:var(--text-muted)">Demo OTP: <strong>123456</strong></small>
           <button type="button" class="btn-text" id="fillDemoOtpBtn">Auto-fill 123456</button>
         </div>
@@ -1345,8 +1373,15 @@
 
         <div class="trk-scroll-body">
           <div id="trkCustomerPane" class="trk-pane">
+            <form id="trkLookupForm" class="trk-lookup-bar">
+              <input type="text" id="trkSearchCode" class="trk-inp" placeholder="Order ID (e.g. ATB-1042)" maxlength="12" />
+              <input type="tel" id="trkSearchPhone4" class="trk-inp trk-inp-sm" placeholder="Last 4 digits" maxlength="4" />
+              <button type="submit" class="glass-btn trk-find-btn">Find</button>
+            </form>
+            <p class="form-err" id="trkLookupMsg" style="margin-top:-6px;margin-bottom:8px"></p>
+
             <div id="trkJustPlaced" class="trk-success-banner hidden">
-              Order placed. Live tracking active — confirm details on WhatsApp.
+              Order placed &amp; saved live. Track anytime with your Order ID + last 4 phone digits.
             </div>
 
             <div class="trk-eta-card">
@@ -1389,19 +1424,46 @@
 
           <!-- Owner / Driver Live Control Panel -->
           <div id="trkOwnerPane" class="trk-pane hidden">
-            <p class="owner-intro">Ye preview hai ki aap (Owner) aur aapka Driver ek click mein customer ka live status &amp; GPS kaise update karoge.</p>
-            <span class="calc-label">Update Order Stage (1-Click)</span>
-            <div class="owner-stage-grid">
-              <button type="button" class="owner-stage-btn" data-stage="0">1. Confirmed</button>
-              <button type="button" class="owner-stage-btn" data-stage="1">2. Loading</button>
-              <button type="button" class="owner-stage-btn" data-stage="2">3. Out for Delivery</button>
-              <button type="button" class="owner-stage-btn" data-stage="3">4. Delivered</button>
+            <div id="ownerPinGate" class="owner-pin-box">
+              <span class="tier-pill tier-pill-accent">PROTECTED</span>
+              <h4>Owner / Driver Access</h4>
+              <p class="owner-intro">Apna 6-digit Owner PIN daalkar live orders update karein, phone GPS share karein aur Rate-Lock leads dekhein.</p>
+              <form id="ownerPinForm" class="owner-pin-form">
+                <input type="password" id="ownerPinInput" class="text-field" inputmode="numeric" maxlength="16" placeholder="Enter Owner PIN" autocomplete="off" />
+                <button type="submit" class="glow-cta full btn-sm">Unlock Live Panel</button>
+              </form>
+              <p class="form-err" id="ownerPinErr"></p>
             </div>
-            <div class="driver-gps-box">
-              <span class="calc-label">Driver Live Phone GPS</span>
-              <p>Jab driver factory se nikle, apne phone browser mein link khol kar GPS on karega — alag app ki zaroorat nahi.</p>
-              <button type="button" class="glow-cta full" id="driverRealGpsBtn">Share My Phone GPS (Test)</button>
-              <small id="driverGpsOut" class="gps-out"></small>
+
+            <div id="ownerControls" class="hidden">
+              <div class="owner-head-row">
+                <span class="live-sync-pill"><i class="live-dot-sm"></i> Live Supabase Connected</span>
+                <button type="button" class="btn-text" id="ownerLockBtn">Lock</button>
+              </div>
+              <span class="calc-label">Select Order to Update</span>
+              <select id="ownerOrderSelect" class="text-field owner-order-select"></select>
+
+              <span class="calc-label" style="margin-top:12px">Update Order Stage (1-Click Live)</span>
+              <div class="owner-stage-grid">
+                <button type="button" class="owner-stage-btn" data-stage="0">1. Confirmed</button>
+                <button type="button" class="owner-stage-btn" data-stage="1">2. Loading</button>
+                <button type="button" class="owner-stage-btn" data-stage="2">3. Out for Delivery</button>
+                <button type="button" class="owner-stage-btn" data-stage="3">4. Delivered</button>
+              </div>
+              <div class="driver-gps-box">
+                <span class="calc-label">Driver Live Phone GPS</span>
+                <p>Browser mein GPS share karte hi customer ko live map par tractor ki asli location dikhegi.</p>
+                <button type="button" class="glow-cta full" id="driverRealGpsBtn">Start Live GPS Sharing</button>
+                <small id="driverGpsOut" class="gps-out"></small>
+              </div>
+
+              <div class="owner-leads-wrap">
+                <div class="owner-head-row" style="margin-top:14px">
+                  <span class="calc-label" style="margin:0">Rate-Lock Leads (<span id="ownerLeadsCount">0</span>)</span>
+                  <button type="button" class="btn-text" id="ownerRefreshBtn">Refresh</button>
+                </div>
+                <div id="ownerLeadsList" class="owner-leads-list"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1410,9 +1472,10 @@
   </div>
 
   <script src="assets/lib/leaflet.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+  <script src="app.js?v=5"></script>
   <script src="laying3d.js?v=4"></script>
-  <script src="marketplace.js?v=4"></script>
+  <script src="marketplace.js?v=5"></script>
   <script src="motion.js?v=4"></script>
 </body>
 </html>
